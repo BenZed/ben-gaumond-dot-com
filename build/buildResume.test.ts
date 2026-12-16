@@ -91,6 +91,11 @@ test.each([
   [first, '::preview[Test]{position="missing"}', 'Unknown preview'],
   [first, '::other', 'Unsupported directive'],
   [first, ':preview[Game]', 'Unsupported directive'],
+  ['title: Sample study', 'title: "   "', 'title'],
+  ['width: 576', 'width: 576\n    extra: true', 'extra'],
+  ['order: 1', 'order: 1.5', 'order'],
+  ['order: 1', 'order: 1\nrelatedPositions: null', 'relatedPositions'],
+  [first, first + '\n\n:screen[note]{extra="true"}', 'extra'],
   ['width: 576', 'width: -1', 'width'],
   ['https://example.com', 'javascript:bad', 'url'],
 ] as const)('rejects a change from %s to %s', (from, to, message) => {

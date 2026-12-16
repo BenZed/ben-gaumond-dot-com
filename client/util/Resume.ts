@@ -19,7 +19,7 @@ export type Tool = Resume['tools'][number]
 type CaseStudySource = {
   title: string
   order: number
-  relatedPositions: string[]
+  relatedPositions: readonly string[]
   previewIds: string[]
   url?: string | undefined
   artwork?: { label: string; accent: string } | undefined

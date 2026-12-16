@@ -5,8 +5,8 @@ import type { Immutable } from '../util/Immutable'
 
 export type MarkdownBodyProps = {
   readonly body: Immutable<RootContent[]>
-  readonly headingOffset: number
-  readonly directives: Readonly<
+  readonly headingOffset?: number
+  readonly directives?: Readonly<
     Record<
       string,
       (props: {
@@ -20,7 +20,7 @@ export type MarkdownBodyProps = {
 }
 
 // Only the sanitized elements emitted by the build reach this renderer.
-export function MarkdownBody({ body, headingOffset, directives }: MarkdownBodyProps) {
+export function MarkdownBody({ body, headingOffset = 0, directives = {} }: MarkdownBodyProps) {
   function render(node: Immutable<RootContent>, key: number): ReactNode {
     if (node.type === 'text') return node.value
     if (node.type !== 'element') return undefined

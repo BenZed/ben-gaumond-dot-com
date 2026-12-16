@@ -28,7 +28,9 @@ export function parseMarkdown(document: string) {
 
 export function compileMarkdown(
   tree: ReturnType<typeof parseMarkdown>['tree'],
-  directive: (node: Directive) => string | undefined,
+  directive: (node: Directive) => string | undefined = (node) => {
+    throw new Error('Unsupported directive: ' + node.name)
+  },
 ) {
   visit(tree, (node) => {
     if (

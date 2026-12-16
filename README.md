@@ -4,7 +4,14 @@ A resume website for bengaumond.com, built with React, Mantine, strict TypeScrip
 
 ## Development
 
-Use Node.js 22.12 or newer and npm.
+Use Node.js 22.12 or newer and npm. Set `ARCHITECT_PATH` in the environment or
+in an ignored `.env.local` before installing. See [.env.example](.env.example)
+for the sibling checkout layout. Absolute paths also work.
+
+Install the Architect workspace dependencies in that checkout first. The site links
+`@architect/is`, `@architect/callable` and `@architect/types` under its own
+`node_modules` during npm setup. Restart Vite after changing the path.
+Run `npm run prepare` to refresh links for an editor.
 
 ```sh
 npm ci
@@ -15,9 +22,7 @@ Use http://127.0.0.1:5173 during development. Vite serves the app with hot reloa
 
 ## Local development book
 
-Set `DEVELOPMENT_BOOK_PATH` in the ignored `.env.local` to an absolute directory
-or a path relative to this repository. Point it at the directory containing
-the book's Markdown files. Restart Vite after changing the setting.
+The site reads the book from `dev/docs` in the same Architect checkout.
 
 Run `npm run dev` and open [the book](http://127.0.0.1:5173/dev/).
 The preview reloads on chapter edits. Download the [Markdown archive](http://127.0.0.1:5173/dev/book.zip)
@@ -33,8 +38,7 @@ Only the introduction, contents and chapters 1–8 are selected. The generator
 trims workspace sections, removes source links, adapts example imports and
 checks internal links. Review the generated text before publishing.
 `npm run build` writes the static files to `build/output/dev/`.
-An unreadable or invalid configured book fails the build. Leave the variable
-unset or empty to build the résumé alone. No remote checkout is required.
+An unreadable or invalid book fails the build.
 
 ## Checks and production
 
@@ -46,7 +50,7 @@ npm run preview
 
 `check` verifies types, lint, and formatting, then runs `npm test`. The Vitest suite covers prerendering, book publication and PDF export. `npm run fmt` formats source files and sorts imports while preserving side-effect import order.
 
-Both pages share `index.html` and `index.tsx`. Vite processes the same template at each output path so asset URLs work under a repository subpath. The build prerenders the résumé at `build/output/index.html` and the optional book at `build/output/dev/index.html`. Both pages are readable without JavaScript. React uses the embedded page data for hydration and reuses the book's rendered chapter bodies.
+Both pages share `index.html` and `index.tsx`. Vite processes the same template at each output path so asset URLs work under a repository subpath. The build prerenders the résumé at `build/output/index.html` and the book at `build/output/dev/index.html`. Both pages are readable without JavaScript. React uses the embedded page data for hydration and reuses the book's rendered chapter bodies.
 
 ## Resume PDF
 
@@ -58,7 +62,7 @@ npm run build:pdf
 npm run preview
 ```
 
-The export rebuilds the site from the résumé JSON and case study Markdown and uses its print layout to write a US Letter PDF to `build/output/resume.pdf`. Open the preview and select **Download resume** to save it as `ben-gaumond-resume.pdf`. A regular `npm run build` recreates `build/output`. Use `npm run build:pdf` to include the PDF.
+The export rebuilds the site from the Markdown content and uses its print layout to write a US Letter PDF to `build/output/resume.pdf`. Open the preview and select **Download resume** to save it as `ben-gaumond-resume.pdf`. A regular `npm run build` recreates `build/output`. Use `npm run build:pdf` to include the PDF.
 
 Use `--output` (or `-o`) to choose a different file. Relative paths are resolved from the project directory. The export creates parent directories as needed.
 
@@ -69,6 +73,8 @@ npm run build:pdf -- --output 'workbench/resume for review.pdf'
 Build scripts can import `buildPDF({ output })` from `scripts/buildPDF.ts` once the site is built. It returns the absolute path to the generated PDF.
 
 ## GitHub Pages
+
+The workflows still need to provision Architect and set `ARCHITECT_PATH` before `npm ci`.
 
 In the GitHub repository, open **Settings → Pages** and select **GitHub Actions** as the publishing source. The deployment workflow runs `npm run build:pdf` and publishes `build/output` on pushes to `main`. You can also run it from the Actions tab. Relative asset paths support the repository subpath and a custom domain. Set up the custom domain in Pages settings when DNS is ready.
 
@@ -97,7 +103,7 @@ Typechecking generates exact CSS Module class names in the ignored `build/cache/
 
 Use `undefined` for absent values in application code and omit absent fields in JSON. Keep `null` where an external API requires or returns it, such as React DOM refs.
 
-Browser and build code use `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature`, `noImplicitOverride`, `noImplicitReturns`, unused-code checks, and unreachable-code checks. Oxlint rejects explicit `any`, non-null and redundant type assertions, unsafe type flows, non-exhaustive switches, and unhandled or misused promises. It also flags duplicate imports and unused lint suppressions. The résumé types combine the JSON fields with the compiled case studies and their project data.
+Browser and build code use `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature`, `noImplicitOverride`, `noImplicitReturns`, unused-code checks, and unreachable-code checks. Oxlint rejects explicit `any`, non-null and redundant type assertions, unsafe type flows, non-exhaustive switches, and unhandled or misused promises. It also flags duplicate imports and unused lint suppressions. The résumé types combine validated Markdown front matter and bodies with the compiled case studies and their project data.
 
 `workbench/` is local-only and ignored, including imported reference material. Do not publish or commit it.
 

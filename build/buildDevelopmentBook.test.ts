@@ -68,7 +68,7 @@ test.each(['missing', 'symlink'])(
     await rm(path)
     if (kind === 'symlink') await symlink(join(directory, 'README.md'), path)
     await expect(buildDevelopmentBook(directory)).rejects.toThrow(
-      /^Cannot read development book file 02-design.md. Check DEVELOPMENT_BOOK_PATH\.$/,
+      /^Cannot read development book file 02-design.md. Check ARCHITECT_PATH\.$/,
     )
   },
 )

@@ -31,7 +31,7 @@ export async function buildDevelopmentBook(directory: string) {
       if (!(await lstat(path)).isFile()) throw new Error('Expected a regular file')
       source = await readFile(path, 'utf8')
     } catch {
-      throw new Error(`Cannot read development book file ${name}. Check DEVELOPMENT_BOOK_PATH.`)
+      throw new Error(`Cannot read development book file ${name}. Check ARCHITECT_PATH.`)
     }
     source = source.replaceAll('\r\n', '\n')
     if (name === 'README.md') {

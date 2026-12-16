@@ -12,7 +12,7 @@ import { sitePrerenderPlugin } from './build/sitePrerenderPlugin.ts'
 import { architectDirectory } from './scripts/architect.ts'
 
 export default defineConfig(() => {
-  const book = developmentBookPlugin(join(architectDirectory(), 'dev/docs'))
+  const book = developmentBookPlugin(join(architectDirectory(), 'dev'))
   return {
     appType: 'mpa',
     base: './',

@@ -22,23 +22,24 @@ Use http://127.0.0.1:5173 during development. Vite serves the app with hot reloa
 
 ## Local development book
 
-The site reads the book from `dev/docs` in the same Architect checkout.
-
 Run `npm run dev` and open [the book](http://127.0.0.1:5173/dev/).
-The preview reloads on chapter edits. Download the [Markdown archive](http://127.0.0.1:5173/dev/book.zip)
-or start with [README.md](http://127.0.0.1:5173/dev/README.md) for individual chapters.
+The reader supports chapter links such as `/dev/#readability-named-conditions`.
+Edits to chapters in `dev/docs` and templates in `dev/agents` reload the reader.
 
-Extract the ZIP into a dedicated folder and open `README.md`. The archive
-contains the same ten Markdown files served by the site, with relative links
-preserved for offline use. The browser reader also supports links such as
-`/dev/#readability-named-conditions` and per-chapter downloads.
+[Download agents.zip](http://127.0.0.1:5173/dev/agents.zip) to inspect the local build.
+
+The site generates the archive in memory and writes it only to the build output.
+The three templates supply `AGENTS.md`, `workbench/README.md` and `workbench/dev/ETHOS.md`.
+The archive also includes the filtered book in `workbench/dev/`, an ignore file
+and empty `workbench/branches/` and `workbench/scripts/` directories.
+The reader serves HTML and the archive. Markdown stays inside the ZIP.
 
 Both preview and build use [the same publication rules](build/buildDevelopmentBook.ts).
 Only the introduction, contents and chapters 1–8 are selected. The generator
 trims workspace sections, removes source links, adapts example imports and
 checks internal links. Review the generated text before publishing.
 `npm run build` writes the static files to `build/output/dev/`.
-An unreadable or invalid book fails the build.
+An unreadable book or missing template fails the build.
 
 ## Checks and production
 

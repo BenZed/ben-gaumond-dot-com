@@ -1,4 +1,4 @@
-import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -10,10 +10,16 @@ import { afterEach, beforeEach, expect, test } from 'vitest'
 import { DevelopmentBookPage } from '../client/pages/DevelopmentBookPage'
 import { bookFiles, buildDevelopmentBook } from './buildDevelopmentBook'
 
+let root: string
 let directory: string
 
 beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), 'book-'))
+  root = await mkdtemp(join(tmpdir(), 'book-'))
+  directory = join(root, 'docs')
+  await mkdir(directory)
+  await mkdir(join(root, 'agents'))
+  for (const name of ['AGENTS.md', 'ETHOS.md', 'README.md', 'private.md'])
+    await writeFile(join(root, 'agents', name), 'Template ' + name)
   for (const name of bookFiles) await writeFile(join(directory, name), '# ' + name)
   await writeFile(
     join(directory, 'README.md'),
@@ -29,18 +35,31 @@ beforeEach(async () => {
   )
 })
 afterEach(async () => {
-  await rm(directory, { recursive: true, force: true })
+  await rm(root, { recursive: true, force: true })
 })
 
 test('publishes only public chapters and resolves links within the HTML book', async () => {
   await writeFile(join(directory, 'notes.md'), 'Private notes')
-  const { files, chapters, archive } = await buildDevelopmentBook(directory)
+  const { chapters, archive } = await buildDevelopmentBook(root)
   const extracted = unzipSync(archive)
-  expect(Object.keys(extracted)).toEqual(bookFiles)
-  for (const [name, bytes] of Object.entries(extracted))
-    expect(strFromU8(bytes)).toBe(files.get(name))
-  expect(files.get('README.md')).toContain('[Start](01-readability.md#first)')
-  expect(files.get('01-readability.md')).toContain('See source.')
+  const files = new Map(Object.entries(extracted).map(([path, bytes]) => [path, strFromU8(bytes)]))
+  expect([...files.keys()].sort()).toEqual(
+    [
+      'AGENTS.md',
+      'workbench/.gitignore',
+      'workbench/README.md',
+      'workbench/dev/ETHOS.md',
+      'workbench/scripts/',
+      'workbench/branches/',
+      ...bookFiles.map((name) => 'workbench/dev/' + name),
+    ].sort(),
+  )
+  expect(files.get('AGENTS.md')).toBe('Template AGENTS.md')
+  expect(files.get('workbench/README.md')).toBe('Template README.md')
+  expect(files.get('workbench/dev/ETHOS.md')).toBe('Template ETHOS.md')
+  expect(files.get('workbench/.gitignore')).toBe('*\n')
+  expect(files.get('workbench/dev/README.md')).toContain('[Start](01-readability.md#first)')
+  expect(files.get('workbench/dev/01-readability.md')).toContain('See source.')
   expect(chapters[0]?.html).toContain('href="#readability-first"')
   expect(chapters[2]?.html).toContain('id="readability-first"')
   for (const content of files.values()) expect(content).not.toMatch(/private|examplerepo/i)
@@ -53,12 +72,12 @@ test.each([
   'https://example.org',
 ])('rejects unpublished references in %s', async (value) => {
   await writeFile(join(directory, '02-design.md'), '# Design\n\n' + value)
-  await expect(buildDevelopmentBook(directory)).rejects.toThrow('02-design.md')
+  await expect(buildDevelopmentBook(root)).rejects.toThrow('02-design.md')
 })
 
 test('requires the publication boundary', async () => {
   await writeFile(join(directory, 'README.md'), '# Intro\nPrivate notes')
-  await expect(buildDevelopmentBook(directory)).rejects.toThrow('publication boundary')
+  await expect(buildDevelopmentBook(root)).rejects.toThrow('publication boundary')
 })
 
 test.each(['missing', 'symlink'])(
@@ -67,22 +86,32 @@ test.each(['missing', 'symlink'])(
     const path = join(directory, '02-design.md')
     await rm(path)
     if (kind === 'symlink') await symlink(join(directory, 'README.md'), path)
-    await expect(buildDevelopmentBook(directory)).rejects.toThrow(
-      /^Cannot read development book file 02-design.md. Check ARCHITECT_PATH\.$/,
+    await expect(buildDevelopmentBook(root)).rejects.toThrow(
+      /^Cannot read docs\/02-design.md. Check ARCHITECT_PATH\.$/,
     )
   },
 )
+
+test('rejects a symlink to a private file in place of a template', async () => {
+  const path = join(root, 'agents', 'AGENTS.md')
+  await rm(path)
+  await symlink(join(root, 'agents', 'private.md'), path)
+  await expect(buildDevelopmentBook(root)).rejects.toThrow(
+    'Cannot read agents/AGENTS.md. Check ARCHITECT_PATH.',
+  )
+})
 
 test('renders highlighted examples and download links before hydration', async () => {
   await writeFile(
     join(directory, '02-design.md'),
     '# 2. Design\n\n```ts\nconst tag = "<script>"\n```\n',
   )
-  const { chapters } = await buildDevelopmentBook(directory)
+  const { chapters } = await buildDevelopmentBook(root)
   const html = renderToString(createElement(DevelopmentBookPage, { chapters, name: 'Author' }))
   expect(html).toContain('id="design"')
-  expect(html).toContain('href="./book.zip"')
-  expect(html).toContain('download="02-design.md"')
+  expect(html.match(/href="\.\/agents\.zip"/g)).toHaveLength(2)
+  expect(html).toContain('download="agents.zip"')
+  expect(html).not.toMatch(/href="[^"]*\.md"|book\.zip/)
   expect(html).toContain('class="shiki')
   expect(html).toMatch(/(?:&lt;|&#x3C;)script/u)
   expect(html).not.toContain('<script>')

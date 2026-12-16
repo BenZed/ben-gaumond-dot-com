@@ -21,19 +21,22 @@ export const bookFiles = [
   '08-testing.md',
 ] as const
 
+const templates = {
+  'AGENTS.md': 'AGENTS.md',
+  'README.md': 'workbench/README.md',
+  'ETHOS.md': 'workbench/dev/ETHOS.md',
+}
+
+export const publicationFiles = [
+  ...bookFiles.map((name) => 'docs/' + name),
+  ...Object.keys(templates).map((name) => 'agents/' + name),
+]
+
 export async function buildDevelopmentBook(directory: string) {
   const files = new Map<string, string>()
   let workspace = ''
   for (const name of bookFiles) {
-    const path = join(directory, name)
-    let source: string
-    try {
-      if (!(await lstat(path)).isFile()) throw new Error('Expected a regular file')
-      source = await readFile(path, 'utf8')
-    } catch {
-      throw new Error(`Cannot read development book file ${name}. Check ARCHITECT_PATH.`)
-    }
-    source = source.replaceAll('\r\n', '\n')
+    const source = await readSource(directory, 'docs', name)
     if (name === 'README.md') {
       workspace = /^## Working in (.+)$/m.exec(source)?.[1]?.trim().toLowerCase() ?? ''
       if (!workspace) throw new Error('Missing publication boundary in README.md')
@@ -45,12 +48,34 @@ export async function buildDevelopmentBook(directory: string) {
   }
 
   const chapters = await renderBook(files)
-  const entries = Object.fromEntries([...files].map(([name, source]) => [name, strToU8(source)]))
+  const entries: Record<string, Uint8Array> = {
+    'workbench/.gitignore': strToU8('*\n'),
+    'workbench/branches/': new Uint8Array(),
+    'workbench/scripts/': new Uint8Array(),
+  }
+  for (const [name, path] of Object.entries(templates)) {
+    const template = await readSource(directory, 'agents', name)
+    if (!template.trim()) throw new Error('Empty agent template ' + name)
+    entries[path] = strToU8(template)
+  }
+  for (const [name, source] of files) entries['workbench/dev/' + name] = strToU8(source)
   const archive = zipSync(entries, { mtime: new Date(2000, 0, 1) })
-  return { files, archive, chapters }
+  return { archive, chapters }
 }
 
 // Internal
+
+async function readSource(directory: string, folder: 'docs' | 'agents', name: string) {
+  const parent = join(directory, folder)
+  const path = join(parent, name)
+  try {
+    if (!(await lstat(parent)).isDirectory() || !(await lstat(path)).isFile())
+      throw new Error('Expected a regular file')
+    return (await readFile(path, 'utf8')).replaceAll('\r\n', '\n')
+  } catch {
+    throw new Error(`Cannot read ${folder}/${name}. Check ARCHITECT_PATH.`)
+  }
+}
 
 function publicMarkdown(name: string, source: string) {
   // The introduction and contents continue into the private workspace guide.
@@ -157,6 +182,6 @@ async function renderBook(files: Map<string, string>) {
       if (token.type === 'heading_open' || token.type === 'heading_close')
         token.tag = 'h' + Math.min(6, Number(token.tag.slice(1)) + 1)
     }
-    return { id: chapterId, label, title, name, html: md.renderer.render(body, md.options, {}) }
+    return { id: chapterId, label, title, html: md.renderer.render(body, md.options, {}) }
   })
 }

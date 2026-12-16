@@ -204,7 +204,6 @@ test('the reader restores highlighted markup from the page and has its own title
   const chapter = {
     id: 'design',
     title: 'Design',
-    name: '02-design.md',
     label: 'Design',
     html: '<p>Only one copy</p>',
   }

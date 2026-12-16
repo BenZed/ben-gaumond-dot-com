@@ -1,12 +1,5 @@
 import { Button, Group, Title } from '@mantine/core'
-import {
-  IconArrowLeft,
-  IconArrowRight,
-  IconDownload,
-  IconHome,
-  IconMarkdown,
-  IconFileZip,
-} from '@tabler/icons-react'
+import { IconArrowLeft, IconArrowRight, IconHome, IconFileZip } from '@tabler/icons-react'
 import { useEffect } from 'react'
 
 import { IconLink } from '../components/IconLink'
@@ -18,7 +11,6 @@ import type { NavigationSection } from '../util/NavigationSection'
 import styles from './DevelopmentBookPage.module.css'
 
 type Chapter = NavigationSection & {
-  readonly name: string
   readonly title: string
   readonly html: string
 }
@@ -56,10 +48,10 @@ export function DevelopmentBookPage({ name, chapters }: DevelopmentBookPageProps
       actions={
         <>
           <IconLink
-            href="./book.zip"
-            download="book.zip"
+            href="./agents.zip"
+            download="agents.zip"
             icon={IconFileZip}
-            label="Download the development book as ZIP"
+            label="Download agents.zip"
           />
           <IconLink href="../" icon={IconHome} label="Return to résumé" />
         </>
@@ -78,16 +70,18 @@ export function DevelopmentBookPage({ name, chapters }: DevelopmentBookPageProps
           </nav>
           <Button
             component="a"
-            href="./book.zip"
-            download="book.zip"
+            href="./agents.zip"
+            download="agents.zip"
             variant="subtle"
+            size="xs"
+            px="xs"
             leftSection={<SiteIcon icon={IconFileZip} />}
           >
-            Download ZIP
+            Download agents.zip
           </Button>
         </aside>
         <div className={styles['chapters']}>
-          {chapters.map(({ id, name: file, title, label, html }, index) => {
+          {chapters.map(({ id, title, label, html }, index) => {
             const previous = chapters[index - 1]
             const next = chapters[index + 1]
             return (
@@ -99,17 +93,6 @@ export function DevelopmentBookPage({ name, chapters }: DevelopmentBookPageProps
                       : 'Chapter ' + String(index - 1).padStart(2, '0')}
                   </span>
                   <Group gap={0} wrap="nowrap" className={styles['actions']}>
-                    <IconLink
-                      href={'./' + file}
-                      icon={IconMarkdown}
-                      label={'View ' + label + ' Markdown'}
-                    />
-                    <IconLink
-                      href={'./' + file}
-                      download={file}
-                      icon={IconDownload}
-                      label={'Download ' + label + ' Markdown'}
-                    />
                     <CopyLink id={id} title={label} />
                   </Group>
                 </Group>

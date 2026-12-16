@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 
 import type { Plugin } from 'vite'
 
-import { bookFiles, buildDevelopmentBook } from './buildDevelopmentBook.ts'
+import { publicationFiles, buildDevelopmentBook } from './buildDevelopmentBook.ts'
 
 export function developmentBookPlugin(directory: string) {
   // Give Vite the destination path so it resolves relative assets for the nested page.
@@ -28,13 +28,11 @@ export function developmentBookPlugin(directory: string) {
     },
     async generateBundle() {
       if (this.environment.name !== 'client') return
-      const { files, archive } = await load()
-      for (const [name, source] of files)
-        this.emitFile({ type: 'asset', fileName: 'dev/' + name, source })
-      this.emitFile({ type: 'asset', fileName: 'dev/book.zip', source: archive })
+      const { archive } = await load()
+      this.emitFile({ type: 'asset', fileName: 'dev/agents.zip', source: archive })
     },
     configureServer(server) {
-      const paths = bookFiles.map((name) => resolve(directory, name))
+      const paths = publicationFiles.map((name) => resolve(directory, name))
       server.watcher.add(paths)
       server.watcher.on('all', (_, path) => {
         if (!paths.includes(path)) return
@@ -57,17 +55,12 @@ export function developmentBookPlugin(directory: string) {
             .catch(next)
           return
         }
-        const zip = name === 'book.zip'
-        if (!zip && !name.endsWith('.md')) return next()
+        if (name !== 'agents.zip') return next()
         void load()
-          .then(({ files, archive }) => {
-            const content = zip ? archive : files.get(name)
-            if (!content) return next()
-            response.setHeader(
-              'Content-Type',
-              zip ? 'application/zip' : 'text/markdown; charset=utf-8',
-            )
-            response.end(content)
+          .then(({ archive }) => {
+            response.setHeader('Content-Type', 'application/zip')
+            response.setHeader('Cache-Control', 'no-store')
+            response.end(archive)
           })
           .catch(next)
       })

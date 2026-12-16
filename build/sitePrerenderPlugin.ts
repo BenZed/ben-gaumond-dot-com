@@ -109,11 +109,10 @@ export async function renderPage(
           kind: page.kind,
           data: {
             name: page.data.name,
-            chapters: page.data.chapters.map(({ id, title, label, name }) => ({
+            chapters: page.data.chapters.map(({ id, title, label }) => ({
               id,
               title,
               label,
-              name,
             })),
           },
         }

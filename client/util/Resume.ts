@@ -11,8 +11,6 @@ export type Position = Resume['experience']['positions'][number]
 
 export type Tool = Resume['tools'][number]
 
-export type ResumeSection = Resume['experience' | 'work' | 'about']['section']
-
 // Internal
 
 type ResumeSource = typeof source

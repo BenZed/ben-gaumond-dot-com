@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { RefObject } from 'react'
 
-import type { ResumeSection } from '../util/Resume'
+import type { NavigationSection } from '../util/NavigationSection'
 import { useResizeObserver } from './useResizeObserver'
 import { useScrollFrame } from './useScrollFrame'
 
 const HEADER_OFFSET = 25
 const BOTTOM_TOLERANCE = 1
 
-export type ActiveSection = ResumeSection['id'] | undefined
+export type ActiveSection = NavigationSection['id'] | undefined
 
 /**
  * Tracks the active page section on scroll and layout changes.
@@ -19,7 +19,7 @@ export type ActiveSection = ResumeSection['id'] | undefined
  */
 export function useActiveSection(
   header: RefObject<HTMLElement | null>,
-  sections: readonly ResumeSection[],
+  sections: readonly NavigationSection[],
 ) {
   const [active, setActive] = useState<{ current: ActiveSection; previous: ActiveSection }>({
     current: undefined,
@@ -50,7 +50,7 @@ export function useActiveSection(
 
 function readActiveSection(
   header: HTMLElement | null,
-  sections: readonly ResumeSection[],
+  sections: readonly NavigationSection[],
 ): ActiveSection {
   const boundary = (header?.getBoundingClientRect().bottom ?? 0) + HEADER_OFFSET
   const current = sections.findLast(({ id }) => {

@@ -66,3 +66,20 @@ Toolkit note.
   )
   expect(() => readResumeContent(directory)).toThrow('toolkit.md — Unknown tool ID missing')
 })
+
+test('reports the source and field of an invalid date', async () => {
+  const role = readResumeContent(directory).experience.positions[0]
+  if (!role) throw new Error('Expected a position')
+  const file = join(directory, 'experience', role.id + '.md')
+  await writeFile(file, (await readFile(file, 'utf8')).replace(role.dates.start, '2021-13'))
+  expect(() => readResumeContent(directory)).toThrow(role.id + '.md — dates.start')
+})
+
+test('normalizes surrounding whitespace and rejects empty labels', async () => {
+  const file = join(directory, 'work.md')
+  const source = await readFile(file, 'utf8')
+  await writeFile(file, source.replace(/^label:.*$/m, 'label: "  Projects  "'))
+  expect(readResumeContent(directory).work.section.label).toBe('Projects')
+  await writeFile(file, source.replace(/^label:.*$/m, 'label: "   "'))
+  expect(() => readResumeContent(directory)).toThrow('work.md — label')
+})

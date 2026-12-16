@@ -190,8 +190,9 @@ test.each(['featured', 'grouped'] as const)(
     const fixture = structuredClone(resume)
     const area = fixture.toolkit.areas[0]
     assert.ok(area)
-    const ids = list === 'featured' ? fixture.toolkit.featuredToolIds : area.toolIds
-    ids.push('missing-tool')
+    if (list === 'featured')
+      fixture.toolkit.featuredToolIds = [...fixture.toolkit.featuredToolIds, 'missing-tool']
+    else area.toolIds = [...area.toolIds, 'missing-tool']
 
     await expect(renderPage(template, { kind: 'resume', data: fixture }, loadPage)).rejects.toThrow(
       /Unknown toolkit tool ID: "missing-tool"/u,

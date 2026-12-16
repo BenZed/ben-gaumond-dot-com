@@ -20,7 +20,9 @@ export function parseMarkdown(document: string) {
   const first = tree.children[0]
   let frontmatter: unknown
   if (first?.type === 'yaml') {
-    frontmatter = parse(first.value)
+    frontmatter = parse(first.value, (_key, value: unknown) =>
+      typeof value === 'string' ? value.trim() : value,
+    )
     tree.children.shift()
   }
   return { frontmatter, tree }

@@ -1,5 +1,13 @@
-import { Button, Group, Title } from '@mantine/core'
-import { IconArrowLeft, IconArrowRight, IconHome, IconFileZip } from '@tabler/icons-react'
+import { Button, Group, Title, Textarea } from '@mantine/core'
+import { useClipboard, useMounted } from '@mantine/hooks'
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconCopy,
+  IconHome,
+  IconCheck,
+  IconFileZip,
+} from '@tabler/icons-react'
 import { useEffect } from 'react'
 
 import { IconLink } from '../components/IconLink'
@@ -68,17 +76,7 @@ export function DevelopmentBookPage({ name, chapters }: DevelopmentBookPageProps
               </a>
             ))}
           </nav>
-          <Button
-            component="a"
-            href="./agents.zip"
-            download="agents.zip"
-            variant="subtle"
-            size="xs"
-            px="xs"
-            leftSection={<SiteIcon icon={IconFileZip} />}
-          >
-            Download agents.zip
-          </Button>
+          <AgentSetup />
         </aside>
         <div className={styles['chapters']}>
           {chapters.map(({ id, title, label, html }, index) => {
@@ -120,5 +118,52 @@ export function DevelopmentBookPage({ name, chapters }: DevelopmentBookPageProps
         </div>
       </div>
     </SiteLayout>
+  )
+}
+
+const initializationPrompt = `Download https://bengaumond.com/dev/agents.zip and extract it into a temporary directory outside this project. Review the files before installing anything.
+
+Read the project's existing AGENTS.md files and workbench instructions, if present. Compare them with the downloaded guidance. Preserve existing files and project-specific conventions. Propose a merge for any overlapping instructions and ask me to resolve conflicts before making changes. Never overwrite or ignore an existing AGENTS.md.
+
+Install the agreed instructions at the project root, initialize the local workbench using workbench/README.md, verify that Git ignores it, and summarize what changed.`
+
+function AgentSetup() {
+  const mounted = useMounted()
+  const { copy, copied, error } = useClipboard()
+  return (
+    <Group gap="xs" className={styles['setup']}>
+      <Button
+        component="a"
+        href="./agents.zip"
+        download="agents.zip"
+        variant="subtle"
+        size="xs"
+        px="xs"
+        leftSection={<SiteIcon icon={IconFileZip} />}
+      >
+        Download agents.zip
+      </Button>
+      {mounted && (
+        <Button
+          variant="light"
+          size="xs"
+          px="xs"
+          aria-live="polite"
+          leftSection={<SiteIcon icon={copied ? IconCheck : IconCopy} />}
+          onClick={() => copy(initializationPrompt)}
+        >
+          {copied ? 'Prompt copied' : 'Copy initialization prompt'}
+        </Button>
+      )}
+      {error && (
+        <Textarea
+          label="Copy the prompt manually"
+          value={initializationPrompt}
+          readOnly
+          rows={7}
+          onFocus={(event) => event.currentTarget.select()}
+        />
+      )}
+    </Group>
   )
 }

@@ -99,8 +99,20 @@
 .paging a:has(svg:last-child) {
   margin-left: auto;
 }
+.setup {
+  color: var(--site-secondary);
+}
+.setup > * {
+  max-width: 100%;
+}
 @media (max-width: 880px) {
   .rail {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    margin-bottom: 1.5rem;
+  }
+  .rail nav {
     display: none;
   }
   .reader {

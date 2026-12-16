@@ -27,6 +27,9 @@ The reader supports chapter links such as `/dev/#readability-named-conditions`.
 Edits to chapters in `dev/docs` and templates in `dev/agents` reload the reader.
 
 [Download agents.zip](http://127.0.0.1:5173/dev/agents.zip) to inspect the local build.
+**Copy initialization prompt** uses the public URL `https://bengaumond.com/dev/agents.zip`.
+The prompt asks the agent to extract into a temporary directory and review existing
+instructions before merging. Preserve local workbench files and resolve conflicts first.
 
 The site generates the archive in memory and writes it only to the build output.
 The three templates supply `AGENTS.md`, `workbench/README.md` and `workbench/dev/ETHOS.md`.

@@ -4,6 +4,46 @@
 
 The initial content was imported from the rendered LinkedIn profile. Descriptions retain the source wording, including grammar, with paragraph boundaries restored and UI controls removed. It has not yet been editorially revised. This file is outside the ignored workbench and intended for version control; the workspace is initialized as a Git repository.
 
+## Case studies
+
+Each `.md` file directly in [projects](projects/) becomes a case study in Selected work.
+Set a `title` and a unique positive integer `order` in YAML frontmatter. The site displays
+lower numbers first. Adding, editing or removing a file reloads the résumé in development.
+
+- [Global Mechanic](projects/global-mechanic.md) uses `relatedPositions` to link back to work history by employment ID.
+- [after-effects](projects/after-effects.md) adds an HTTPS `url` for its repository.
+- [Scribbles and Ink](projects/scribbles-and-ink.md) supplies optional fallback `artwork` and `recordings` keyed by employment ID. Each recording has an HTTPS project URL, an MP4 and poster relative to the site root, and positive pixel dimensions. Files live in `public/`.
+
+Write the body as Markdown in reading order.
+Headings, lists, links, emphasis and code can appear before, between or after previews.
+A level-two heading becomes a level-four heading under the case study title.
+
+Place one block directive per recording where its card should appear. Adjacent
+cards share a row on wide screens. A preview can also go inside a quote or list.
+
+```md
+::preview[In and Out]{position="pbs-scribbles-ink-s1"}
+```
+
+The label supplies the game title. The position ID connects the recording to the
+employment dates and highlights in `resume.json`. The build also uses the project URL
+in Work history and the print layout.
+
+Ordinary prose appears on screen and in print. Wrap screen-only passages in
+a container, or use `:screen[inline text]` inside a paragraph.
+
+```md
+:::screen
+
+## Behind the scenes
+
+A paragraph with **emphasis**.
+
+:::
+```
+
+Previews become a list of project links in print. Raw HTML is disabled.
+
 ## Data conventions
 
 - Each position has a stable `id`; retain it when editing titles or descriptions.

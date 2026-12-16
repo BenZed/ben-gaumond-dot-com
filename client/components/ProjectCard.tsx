@@ -11,7 +11,7 @@ import styles from './ProjectCard.module.css'
 
 export type ProjectCardProps = {
   readonly position: Pick<ProjectPosition, 'company' | 'dates' | 'highlights' | 'project'>
-  readonly artwork: Resume['work']['artwork']
+  readonly artwork: Resume['work']['caseStudies'][number]['artwork']
   readonly index: number
 }
 
@@ -35,9 +35,9 @@ export function ProjectCard({ position, artwork, index }: ProjectCardProps) {
           <Box component="span" className={styles['drawing-circle']} />
           <Box component="span" className={styles['drawing-square']} />
           <Box component="span" className={styles['art-label']}>
-            {artwork.label}
+            {artwork?.label ?? title}
             <br />
-            <em>{artwork.accent}</em>
+            {artwork && <em>{artwork.accent}</em>}
           </Box>
           <Box component="span" className={styles['art-number']}>
             0{index + 1}

@@ -8,6 +8,7 @@ import type { Plugin, IndexHtmlTransformContext, HtmlTagDescriptor } from 'vite'
 import type * as Client from '../client'
 import resume from '../content/resume.json' with { type: 'json' }
 import type { buildDevelopmentBook } from './buildDevelopmentBook.ts'
+import { buildResume, projectsDirectory } from './buildResume.ts'
 
 const APP_PLACEHOLDER = '<!--app-html-->'
 const DATA_PLACEHOLDER = '<!--page-data-->'
@@ -60,6 +61,13 @@ export function sitePrerenderPlugin(
 
       await builder.build(client)
     },
+    configureServer(server) {
+      server.watcher.on('all', (event, path) => {
+        if (dirname(path) !== projectsDirectory || !path.endsWith('.md')) return
+        if (event === 'change' || event === 'add' || event === 'unlink')
+          server.ws.send({ type: 'full-reload', path: '/index.html' })
+      })
+    },
     async transformIndexHtml(html, { server, path, bundle }) {
       if (!server && !pages) throw new Error('Build the SSR entry before transforming HTML')
       const page: Client.Page =
@@ -68,7 +76,7 @@ export function sitePrerenderPlugin(
               kind: 'book',
               data: { name: resume.basics.name, chapters: (await loadBook()).chapters },
             }
-          : { kind: 'resume', data: resume }
+          : { kind: 'resume', data: buildResume() }
       return {
         html: await renderPage(html, page, pages?.loadPage),
         tags: bundle ? pageAssets(bundle, path, page.kind) : [],

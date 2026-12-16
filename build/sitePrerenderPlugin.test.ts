@@ -1,9 +1,10 @@
 import { assert, expect, test } from 'vitest'
 
 import { loadPage, type Resume } from '../client'
-import resume from '../content/resume.json' with { type: 'json' }
+import { buildResume } from './buildResume'
 import { renderPage } from './sitePrerenderPlugin'
 
+const resume = buildResume()
 const template =
   '<!doctype html><html><head><!--page-metadata--><!--page-data--></head><body><div id="root" data-template-root><!--app-html--></div></body></html>'
 
@@ -46,7 +47,30 @@ test('the prerendered page includes resume HTML and matching hydration data', as
 })
 
 test('renders toolkit areas, case studies, biography paragraphs and role skills', async () => {
-  const fixture = structuredClone(resume)
+  const fixture = structuredClone(
+    buildResume([
+      {
+        file: 'test.md',
+        document: `---
+title: Example project
+order: 1
+relatedPositions: [global-mechanic]
+url: https://example.com/project
+---
+
+Example project summary.
+
+:::screen
+
+## Some details
+
+Example project detail.
+
+:::
+`,
+      },
+    ]),
+  )
   const area = fixture.toolkit.areas.find(({ toolIds }) => toolIds.includes('extendscript'))
   const study = fixture.work.caseStudies[0]
   const emptyRole = fixture.experience.positions.find(({ id }) => id === 'edynamic-learning')
@@ -71,11 +95,6 @@ test('renders toolkit areas, case studies, biography paragraphs and role skills'
   fixture.toolkit.areas = [area]
   area.toolIds = ['extendscript', 'typescript']
   area.summary = 'Example toolkit summary'
-  study.positionIds = [skilledRole.id]
-  study.challenge = 'Example project challenge'
-  study.contribution = 'Example project contribution'
-  study.outcome = 'Example project outcome'
-  study.url = 'https://example.com/project'
   fixture.about.paragraphs = ['Example first paragraph', 'Example second paragraph']
   emptyRole.description = []
   emptyRole.dates = { start: '2023-04' }
@@ -96,9 +115,8 @@ test('renders toolkit areas, case studies, biography paragraphs and role skills'
   const [, markup = ''] = page.split('<body>')
   for (const text of [
     area.summary,
-    study.challenge,
-    study.contribution,
-    study.outcome,
+    'Example project summary.',
+    'Example project detail.',
     ...fixture.about.paragraphs,
     skill,
   ]) {

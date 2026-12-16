@@ -132,17 +132,7 @@
         "employment": { "type": "Contract", "schedule": "Full-time" },
         "description": [],
         "skills": [],
-        "highlights": ["Led a small development team on the second Scribbles and Ink game."],
-        "project": {
-          "title": "Far and Away",
-          "url": "https://pbskids.org/scribblesandink/far-and-away",
-          "preview": {
-            "src": "./scribbles-and-ink-2.mp4",
-            "poster": "./scribbles-and-ink-2.webp",
-            "width": 576,
-            "height": 370
-          }
-        }
+        "highlights": ["Led a small development team on the second Scribbles and Ink game."]
       },
       {
         "company": "PBS",
@@ -155,17 +145,7 @@
         "skills": [],
         "highlights": [
           "Developed the first Scribbles and Ink game, where kids draw alongside animated characters."
-        ],
-        "project": {
-          "title": "In and Out",
-          "url": "https://pbskids.org/scribblesandink/in-and-out",
-          "preview": {
-            "src": "./scribbles-and-ink-1.mp4",
-            "poster": "./scribbles-and-ink-1.webp",
-            "width": 576,
-            "height": 370
-          }
-        }
+        ]
       },
       {
         "company": "SoMedia Networks",
@@ -187,34 +167,7 @@
       "title": "Selected projects",
       "eyebrow": "02 / Selected work"
     },
-    "aside": "Games, studio tools, and open-source software",
-    "artwork": { "label": "scribbles", "accent": "& ink." },
-    "caseStudies": [
-      {
-        "positionIds": ["pbs-scribbles-ink-s1", "pbs-scribbles-ink-s2"],
-        "title": "Scribbles and Ink",
-        "summary": "Two drawing games for PBS KIDS, with a different engineering challenge in each release.",
-        "challenge": "In and Out had to run across a wide range of devices. Far and Away needed to make it easier for artists to create more content.",
-        "contribution": "For In and Out, I worked around the engine editor's asset serialization constraints so we could load assets dynamically and manage memory at runtime. For Far and Away, we rewrote the original codebase around reusable behaviors and built editor tools so artists could add content themselves.",
-        "outcome": "Both games shipped. I set up Google Analytics for Far and Away and used it to report to PBS KIDS on how the game was being played."
-      },
-      {
-        "positionIds": ["global-mechanic"],
-        "title": "Global Mechanic's animation pipeline",
-        "summary": "Internal production tools for a small animation studio.",
-        "challenge": "The tools had to fit the production workflows of artists and producers, whose day-to-day technical needs I also supported.",
-        "contribution": "I led the design of successive versions of the studio's full-stack animation pipeline tools. It was my largest ongoing development project there."
-      },
-      {
-        "positionIds": ["somedia-networks"],
-        "title": "after-effects",
-        "summary": "An open-source Node.js library for scripting Adobe After Effects.",
-        "challenge": "Automating renders at SoMedia meant working with the older JavaScript engine inside After Effects. It runs separately from Node.js, with its own runtime state.",
-        "contribution": "I packaged a bridge that sends JavaScript functions to After Effects and exchanges JSON-compatible arguments and results. The library supports synchronous calls and asynchronous calls that return promises.",
-        "outcome": "Publishing the library led to contract work.",
-        "url": "https://github.com/BenZed/after-effects"
-      }
-    ]
+    "aside": "Games, studio tools, and open-source software"
   },
   "about": {
     "section": {

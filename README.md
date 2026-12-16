@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Use http://127.0.0.1:5173 during development. Vite serves the app with hot reload and loads the resume from `content/resume.json`. Use extensionless imports for local TypeScript modules. Imports from `vite.config.ts` use explicit extensions so Node can resolve them directly.
+Use http://127.0.0.1:5173 during development. Vite serves the app with hot reload and loads the résumé from `content/resume.json` and the Markdown files in `content/projects/`. Use extensionless imports for local TypeScript modules. Imports from `vite.config.ts` use explicit extensions so Node can resolve them directly.
 
 ## Local development book
 
@@ -58,7 +58,7 @@ npm run build:pdf
 npm run preview
 ```
 
-The export rebuilds the site from `content/resume.json` and uses its print layout to write a US Letter PDF to `build/output/resume.pdf`. Open the preview and select **Download resume** to save it as `ben-gaumond-resume.pdf`. A regular `npm run build` recreates `build/output`. Use `npm run build:pdf` to include the PDF.
+The export rebuilds the site from the résumé JSON and case study Markdown and uses its print layout to write a US Letter PDF to `build/output/resume.pdf`. Open the preview and select **Download resume** to save it as `ben-gaumond-resume.pdf`. A regular `npm run build` recreates `build/output`. Use `npm run build:pdf` to include the PDF.
 
 Use `--output` (or `-o`) to choose a different file. Relative paths are resolved from the project directory. The export creates parent directories as needed.
 
@@ -74,15 +74,13 @@ In the GitHub repository, open **Settings → Pages** and select **GitHub Action
 
 ## Content
 
-Edit `content/resume.json` first. It is the source of truth for the website and future LinkedIn updates. See `content/README.md` for provenance and unresolved content questions.
+Edit [the Markdown case studies](content/projects/) for Selected work. Edit `content/resume.json` for employment history and the remaining website content. See `content/README.md` for provenance and unresolved content questions.
 
 - `basics.summary` and `about.approach` are concise website copy derived from the imported biography.
 - `experience.positions[].highlights` contains concise website bullets derived from the role descriptions.
 - `experience.positions[].description` preserves source paragraphs for expandable role details.
 - `tools` lists entries with a stable `id`, `label`, and `url`. `toolkit.featuredToolIds` orders the compact list and the About footnote. Each `toolkit.areas[].toolIds` orders the links in its group.
-- `work.caseStudies` links projects to experience entries by position ID. Add an `outcome` or a public `url` when available.
-- For an interactive project that supports embedding, set `experience.positions[].embedUrl` to the iframe URL. The player loads when a visitor selects **Play inline**. Keep the public project `url` for direct access and print.
-- For a gameplay recording, set `experience.positions[].preview` with an MP4 `src`, a still `poster`, and the recording’s `width` and `height`. Use relative paths for assets in `public/` so previews work under the GitHub Pages repository path.
+- Each Markdown file supplies its own title, display order and optional employment or project links. Place `::preview` cards among ordinary Markdown blocks and mark screen-only content with `:::screen`. See [the authoring notes](content/README.md#case-studies).
 - Each `section` field defines its anchor ID and heading. Navigable sections also define their navigation label.
 
 Project cards without a preview use decorative typography and CSS. External project links came from the profile and may depend on third-party availability.
@@ -99,7 +97,7 @@ Typechecking generates exact CSS Module class names in the ignored `build/cache/
 
 Use `undefined` for absent values in application code and omit absent fields in JSON. Keep `null` where an external API requires or returns it, such as React DOM refs.
 
-Browser and build code use `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature`, `noImplicitOverride`, `noImplicitReturns`, unused-code checks, and unreachable-code checks. Oxlint rejects explicit `any`, non-null and redundant type assertions, unsafe type flows, non-exhaustive switches, and unhandled or misused promises. It also flags duplicate imports and unused lint suppressions. TypeScript derives the resume types from `content/resume.json`.
+Browser and build code use `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature`, `noImplicitOverride`, `noImplicitReturns`, unused-code checks, and unreachable-code checks. Oxlint rejects explicit `any`, non-null and redundant type assertions, unsafe type flows, non-exhaustive switches, and unhandled or misused promises. It also flags duplicate imports and unused lint suppressions. The résumé types combine the JSON fields with the compiled case studies and their project data.
 
 `workbench/` is local-only and ignored, including imported reference material. Do not publish or commit it.
 

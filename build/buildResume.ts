@@ -5,10 +5,10 @@ import { toString as plainText } from 'mdast-util-to-string'
 import { z } from 'zod'
 
 import type { ResumeSource } from '../client/util/Resume'
-import source from '../content/resume.json' with { type: 'json' }
 import { compileMarkdown, parseMarkdown } from './parseMarkdown.ts'
+import { readResumeContent, contentDirectory } from './readResumeContent.ts'
 
-export const projectsDirectory = resolve('content/projects')
+const projectsDirectory = resolve(contentDirectory, 'projects')
 const projectUrl = z.url({ protocol: /^https$/ })
 const recording = z.strictObject({
   url: projectUrl,
@@ -28,9 +28,8 @@ const metadata = z.strictObject({
 const previewAttributes = z.strictObject({ position: z.string().min(1) })
 
 export function buildResume(documents = readStudies()): ResumeSource {
-  const positions: ResumeSource['experience']['positions'] = source.experience.positions.map(
-    (position) => ({ ...position }),
-  )
+  const source = readResumeContent()
+  const positions: ResumeSource['experience']['positions'] = source.experience.positions
   const byId = new Map(positions.map((position) => [position.id, position]))
   const orders = new Set<number>()
   const caseStudies = documents

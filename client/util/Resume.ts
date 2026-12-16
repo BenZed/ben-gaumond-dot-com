@@ -1,11 +1,11 @@
 import type { RootContent } from 'hast'
 
-import type source from '../../content/resume.json'
+import type { ResumeContent } from '../../build/readResumeContent'
 import type { Immutable } from './Immutable'
 
-export type ResumeSource = Omit<typeof source, 'experience' | 'work'> & {
-  experience: Omit<typeof source.experience, 'positions'> & { positions: PositionSource[] }
-  work: typeof source.work & {
+export type ResumeSource = Omit<ResumeContent, 'experience' | 'work'> & {
+  experience: Omit<ResumeContent['experience'], 'positions'> & { positions: PositionSource[] }
+  work: ResumeContent['work'] & {
     caseStudies: CaseStudySource[]
   }
 }
@@ -26,12 +26,7 @@ type CaseStudySource = {
   body: RootContent[]
 }
 
-type PositionSource = Omit<
-  (typeof source.experience.positions)[number],
-  'description' | 'skills'
-> & {
-  description: string[]
-  skills: string[]
+type PositionSource = ResumeContent['experience']['positions'][number] & {
   project?: {
     title: string
     url?: string

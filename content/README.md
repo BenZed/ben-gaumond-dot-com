@@ -1,8 +1,15 @@
 # Resume content
 
-`resume.json` is the project's canonical career data. The website and future LinkedIn update drafts should derive from this file. Edit career facts here first.
+These Markdown files are the source for the website and future LinkedIn drafts.
+Use YAML front matter for structured data. Vite reloads the résumé when you edit the files.
 
-The initial content was imported from the rendered LinkedIn profile. Descriptions retain the source wording, including grammar, with paragraph boundaries restored and UI controls removed. It has not yet been editorially revised. This file is outside the ignored workbench and intended for version control; the workspace is initialized as a Git repository.
+- [Profile](index.md) supplies the name for both pages. Its body is the introduction and social preview description.
+- [Toolkit](toolkit.md) defines tools, featured IDs and areas. Its body is the note beside the tools.
+- [Experience](experience.md) lists position IDs in display order. Each ID names a [position file](experience/) without its extension. Write one Markdown paragraph per highlight. Project cards reuse the first highlight.
+- [Selected work](work.md) introduces the case studies below.
+- [About](about.md) accepts Markdown blocks. Headings start below the section title.
+
+Use one plain text paragraph for the profile, toolkit note and the two section captions in Experience and Selected work.
 
 ## Case studies
 
@@ -26,7 +33,7 @@ cards share a row on wide screens. A preview can also go inside a quote or list.
 ```
 
 The label supplies the game title. The position ID connects the recording to the
-employment dates and highlights in `resume.json`. The build also uses the project URL
+employment dates and highlights in the matching position file. The build also uses the project URL
 in Work history and the print layout.
 
 Ordinary prose appears on screen and in print. Wrap screen-only passages in
@@ -46,7 +53,7 @@ Previews become a list of project links in print. Raw HTML is disabled.
 
 ## Data conventions
 
-- Each position has a stable `id`; retain it when editing titles or descriptions.
+- Each position uses its filename as a stable ID. Keep it when editing titles or descriptions.
 - Dates use `YYYY-MM`. Omit `dates.end` for a current position. Do not store calculated durations.
 - `description` contains ordered paragraphs. `skills` currently contains only the visible preview skills, not exhaustive role requirements or proficiency ratings.
 - Preserve concurrent positions. Do not combine PBS and Global Mechanic without confirming their relationship.
@@ -57,7 +64,7 @@ Previews become a list of project links in print. Raw HTML is disabled.
 
 The ignored `workbench/linkedin-import.json` preserves the initial extracted content and limitations. The older `workbench/resume-source.json` is a preliminary paraphrased import, not the source of truth.
 
-When the LinkedIn archive arrives, compare it with the import snapshot and propose missing fields or corrections to `resume.json`. Do not overwrite edits already made here. Future LinkedIn updates should be prepared from this canonical file and reviewed before application.
+When the LinkedIn archive arrives, compare it with the import snapshot and propose missing fields or corrections to the Markdown files. Do not overwrite edits already made here. Future LinkedIn updates should be prepared from these files and reviewed before application.
 
 Content still needing attention:
 
@@ -65,5 +72,3 @@ Content still needing attention:
 - Verify the About section's “10 years” claim before publishing it as a current total.
 - Clarify PBS engagement relationships and the S1 title/body discrepancy (Lead Developer versus Developer).
 - Reconcile remaining skills and any education or other sections against the export.
-
-The first website version adds `basics.summary`, `basics.approach`, and per-role `highlights` as editable presentation copy. The original descriptions remain available separately. No additional employment facts were introduced.

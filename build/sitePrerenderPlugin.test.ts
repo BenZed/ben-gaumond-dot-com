@@ -2,6 +2,7 @@ import { assert, expect, test } from 'vitest'
 
 import { loadPage, type Resume } from '../client'
 import { buildResume } from './buildResume'
+import { compileMarkdown, parseMarkdown } from './parseMarkdown'
 import { renderPage } from './sitePrerenderPlugin'
 
 const resume = buildResume()
@@ -95,7 +96,9 @@ Example project detail.
   fixture.toolkit.areas = [area]
   area.toolIds = ['extendscript', 'typescript']
   area.summary = 'Example toolkit summary'
-  fixture.about.paragraphs = ['Example first paragraph', 'Example second paragraph']
+  fixture.about.body = compileMarkdown(
+    parseMarkdown('Example **first** paragraph\n\nExample second paragraph').tree,
+  )
   emptyRole.description = []
   emptyRole.dates = { start: '2023-04' }
   emptyRole.skills = []
@@ -117,7 +120,8 @@ Example project detail.
     area.summary,
     'Example project summary.',
     'Example project detail.',
-    ...fixture.about.paragraphs,
+    'Example <strong>first</strong> paragraph',
+    'Example second paragraph',
     skill,
   ]) {
     expect(markup).toContain(text)

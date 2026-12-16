@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Use http://127.0.0.1:5173 during development. Vite serves the app with hot reload and loads the résumé from `content/resume.json` and the Markdown files in `content/projects/`. Use extensionless imports for local TypeScript modules. Imports from `vite.config.ts` use explicit extensions so Node can resolve them directly.
+Use http://127.0.0.1:5173 during development. Vite serves the app with hot reload and loads the résumé from the [Markdown files in content](content/README.md). Use extensionless imports for local TypeScript modules. Imports from `vite.config.ts` use explicit extensions so Node can resolve them directly.
 
 ## Local development book
 
@@ -74,7 +74,7 @@ In the GitHub repository, open **Settings → Pages** and select **GitHub Action
 
 ## Content
 
-Edit [the Markdown case studies](content/projects/) for Selected work. Edit `content/resume.json` for employment history and the remaining website content. See `content/README.md` for provenance and unresolved content questions.
+Edit [the Markdown case studies](content/projects/) for Selected work. Edit [work history](content/experience.md) to order positions. See `content/README.md` for provenance and unresolved content questions.
 
 - `basics.summary` and `about.approach` are concise website copy derived from the imported biography.
 - `experience.positions[].highlights` contains concise website bullets derived from the role descriptions.
@@ -113,6 +113,6 @@ Define props in a named `<ComponentName>Props` type. Export the type for public 
 
 `client/loadPage.tsx` dynamically imports the résumé or reader from the page data. The build links each page’s styles in its HTML and preloads its JavaScript before hydration. Page components live in `client/pages/`. Both use `SiteLayout` for shared providers, navigation and the footer. Put page sections that compose `Section` in `client/sections/` and custom hooks in `client/hooks/`. Put UI pieces with a distinct responsibility in `client/components/`, such as the shared `Section` primitive and `ProjectCard`. `client/util/theme.ts` owns Mantine defaults and shared color tokens. Keep local styles in the component’s `.module.css` file and use Mantine’s `classNames` slots when styling component parts. `client/styles.css` contains document-wide styles.
 
-Prefer Mantine components and hooks, including polymorphic semantic elements. Native details/summary semantics are intentionally preserved through `Box` for disclosure behavior without JavaScript. Keep career content in `content/resume.json` rather than in component files.
+Prefer Mantine components and hooks, including polymorphic semantic elements. Native details/summary semantics are intentionally preserved through `Box` for disclosure behavior without JavaScript. Keep career content in the Markdown files under `content/` rather than in component files.
 
 Each page section composes `Section` and one `Section.Header`. `Section` owns the semantic region, stable ID, heading ID, and heading level; the header consumes that context for its title, eyebrow, and optional aside. Keep layout-specific content in the composing section. The hero uses heading level 1, and subsequent sections default to level 2. The top navigation stays visible during scrolling and displays the active section on the left. URL synchronization during manual scrolling and scene animations remain future work.

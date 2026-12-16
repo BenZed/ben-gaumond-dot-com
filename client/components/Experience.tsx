@@ -3,6 +3,7 @@ import { IconChevronDown } from '@tabler/icons-react'
 
 import type { Position } from '../util/Resume'
 import { ExternalLink } from './ExternalLink'
+import { MarkdownBody } from './MarkdownBody'
 import { SiteIcon } from './SiteIcon'
 
 import styles from './Experience.module.css'
@@ -53,8 +54,10 @@ export function Experience({ position }: ExperienceProps) {
           {`${position.employment.type} ${position.employment.schedule}`}
         </Text>
         <List className={styles['highlights']}>
-          {position.highlights.map((item) => (
-            <List.Item key={item}>{item}</List.Item>
+          {position.highlights.map((item, index) => (
+            <List.Item key={index}>
+              <MarkdownBody body={item} />
+            </List.Item>
           ))}
         </List>
         {hasDetails ? (

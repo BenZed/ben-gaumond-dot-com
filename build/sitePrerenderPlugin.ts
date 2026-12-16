@@ -6,9 +6,9 @@ import { renderToString, renderToStaticMarkup } from 'react-dom/server'
 import type { Plugin, IndexHtmlTransformContext, HtmlTagDescriptor } from 'vite'
 
 import type * as Client from '../client'
-import resume from '../content/resume.json' with { type: 'json' }
 import type { buildDevelopmentBook } from './buildDevelopmentBook.ts'
-import { buildResume, projectsDirectory } from './buildResume.ts'
+import { buildResume } from './buildResume.ts'
+import { contentDirectory, readProfile } from './readResumeContent.ts'
 
 const APP_PLACEHOLDER = '<!--app-html-->'
 const DATA_PLACEHOLDER = '<!--page-data-->'
@@ -63,9 +63,12 @@ export function sitePrerenderPlugin(
     },
     configureServer(server) {
       server.watcher.on('all', (event, path) => {
-        if (dirname(path) !== projectsDirectory || !path.endsWith('.md')) return
+        if (!path.startsWith(contentDirectory + '/') || !path.endsWith('.md')) return
         if (event === 'change' || event === 'add' || event === 'unlink')
-          server.ws.send({ type: 'full-reload', path: '/index.html' })
+          server.ws.send({
+            type: 'full-reload',
+            path: path === resolve(contentDirectory, 'index.md') ? '*' : '/index.html',
+          })
       })
     },
     async transformIndexHtml(html, { server, path, bundle }) {
@@ -74,7 +77,7 @@ export function sitePrerenderPlugin(
         path === '/dev/index.html' && loadBook
           ? {
               kind: 'book',
-              data: { name: resume.basics.name, chapters: (await loadBook()).chapters },
+              data: { name: readProfile().name, chapters: (await loadBook()).chapters },
             }
           : { kind: 'resume', data: buildResume() }
       return {

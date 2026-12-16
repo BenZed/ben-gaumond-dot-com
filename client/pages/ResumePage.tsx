@@ -1,21 +1,21 @@
 import { IconBrandLinkedin, IconDownload } from '@tabler/icons-react'
 
-import { CodeBackground } from './components/CodeBackground'
-import { ExternalLink } from './components/ExternalLink'
-import { IconLink } from './components/IconLink'
-import { PrintContact } from './components/PrintContact'
-import { SiteLayout } from './components/SiteLayout'
-import { Toolkit } from './components/Toolkit'
-import { AboutSection } from './sections/AboutSection'
-import { ExperienceSection } from './sections/ExperienceSection'
-import { HeroSection } from './sections/HeroSection'
-import { WorkSection } from './sections/WorkSection'
-import { resolveTools } from './util/resolveTools'
-import type { Resume } from './util/Resume'
+import { CodeBackground } from '../components/CodeBackground'
+import { ExternalLink } from '../components/ExternalLink'
+import { IconLink } from '../components/IconLink'
+import { PrintContact } from '../components/PrintContact'
+import { SiteLayout } from '../components/SiteLayout'
+import { Toolkit } from '../components/Toolkit'
+import { AboutSection } from '../sections/AboutSection'
+import { ExperienceSection } from '../sections/ExperienceSection'
+import { HeroSection } from '../sections/HeroSection'
+import { WorkSection } from '../sections/WorkSection'
+import { resolveTools } from '../util/resolveTools'
+import type { Resume } from '../util/Resume'
 
-export type AppProps = Resume
+export type ResumePageProps = Resume
 
-export function App({ basics, experience, work, about, tools, toolkit }: AppProps) {
+export function ResumePage({ basics, experience, work, about, tools, toolkit }: ResumePageProps) {
   const featuredTools = resolveTools(tools, toolkit.featuredToolIds)
 
   return (

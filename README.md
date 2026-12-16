@@ -13,6 +13,29 @@ npm run dev
 
 Use http://127.0.0.1:5173 during development. Vite serves the app with hot reload and loads the resume from `content/resume.json`. Use extensionless imports for local TypeScript modules. Imports from `vite.config.ts` use explicit extensions so Node can resolve them directly.
 
+## Local development book
+
+Set `DEVELOPMENT_BOOK_PATH` in the ignored `.env.local` to an absolute directory
+or a path relative to this repository. Point it at the directory containing
+the book's Markdown files. Restart Vite after changing the setting.
+
+Run `npm run dev` and open [the book](http://127.0.0.1:5173/dev/).
+The preview reloads on chapter edits. Download the [Markdown archive](http://127.0.0.1:5173/dev/book.zip)
+or start with [README.md](http://127.0.0.1:5173/dev/README.md) for individual chapters.
+
+Extract the ZIP into a dedicated folder and open `README.md`. The archive
+contains the same ten Markdown files served by the site, with relative links
+preserved for offline use. The browser reader also supports links such as
+`/dev/#readability-named-conditions` and per-chapter downloads.
+
+Both preview and build use [the same publication rules](build/buildDevelopmentBook.ts).
+Only the introduction, contents and chapters 1–8 are selected. The generator
+trims workspace sections, removes source links, adapts example imports and
+checks internal links. Review the generated text before publishing.
+`npm run build` writes the static files to `build/output/dev/`.
+An unreadable or invalid configured book fails the build. Leave the variable
+unset or empty to build the résumé alone. No remote checkout is required.
+
 ## Checks and production
 
 ```sh
@@ -21,9 +44,9 @@ npm run build
 npm run preview
 ```
 
-`check` verifies types, lint, and formatting, then runs `npm test`. The Vitest suite covers prerendering and PDF export. `npm run fmt` formats source files and sorts imports while preserving side-effect import order.
+`check` verifies types, lint, and formatting, then runs `npm test`. The Vitest suite covers prerendering, book publication and PDF export. `npm run fmt` formats source files and sorts imports while preserving side-effect import order.
 
-The Vite plugin compiles `client/App.tsx` into the Git-ignored `build/cache/` directory and renders it with `content/resume.json` while generating `build/output/index.html`. The page is readable before JavaScript loads. React hydrates it using the same resume data embedded in the document head.
+Both pages share `index.html` and `index.tsx`. Vite processes the same template at each output path so asset URLs work under a repository subpath. The build prerenders the résumé at `build/output/index.html` and the optional book at `build/output/dev/index.html`. Both pages are readable without JavaScript. React uses the embedded page data for hydration and reuses the book's rendered chapter bodies.
 
 ## Resume PDF
 
@@ -66,7 +89,7 @@ Project cards without a preview use decorative typography and CSS. External proj
 
 ## Source filenames
 
-Match a source file’s name and casing to its primary export. For example, `useActiveSection.ts` exports `useActiveSection`. Name colocated tests after the module they cover, as in `resumePrerenderPlugin.test.ts`.
+Match a source file’s name and casing to its primary export. For example, `useActiveSection.ts` exports `useActiveSection`. Name colocated tests after the module they cover, as in `sitePrerenderPlugin.test.ts`.
 
 Keep conventional names for entry points, config files, declaration files, and modules without a clear primary export.
 
@@ -90,7 +113,7 @@ Keep standalone client helpers and shared types in `client/util/`. Colocate test
 
 Define props in a named `<ComponentName>Props` type. Export the type for public components and keep it local for private components. Components without props need no props type.
 
-`client/App.tsx` composes the page and its providers. Put page sections that compose `Section` in `client/sections/` and custom hooks in `client/hooks/`. Put UI pieces with a distinct responsibility in `client/components/`, such as the shared `Section` primitive and `ProjectCard`. `client/util/theme.ts` owns Mantine defaults and shared color tokens. Keep local styles in the component’s `.module.css` file and use Mantine’s `classNames` slots when styling component parts. `client/styles.css` contains document-wide styles.
+`client/loadPage.tsx` dynamically imports the résumé or reader from the page data. The build links each page’s styles in its HTML and preloads its JavaScript before hydration. Page components live in `client/pages/`. Both use `SiteLayout` for shared providers, navigation and the footer. Put page sections that compose `Section` in `client/sections/` and custom hooks in `client/hooks/`. Put UI pieces with a distinct responsibility in `client/components/`, such as the shared `Section` primitive and `ProjectCard`. `client/util/theme.ts` owns Mantine defaults and shared color tokens. Keep local styles in the component’s `.module.css` file and use Mantine’s `classNames` slots when styling component parts. `client/styles.css` contains document-wide styles.
 
 Prefer Mantine components and hooks, including polymorphic semantic elements. Native details/summary semantics are intentionally preserved through `Box` for disclosure behavior without JavaScript. Keep career content in `content/resume.json` rather than in component files.
 

@@ -1,0 +1,162 @@
+import { lstat, readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+
+import { strToU8, zipSync } from 'fflate'
+import GithubSlugger from 'github-slugger'
+import MarkdownIt from 'markdown-it'
+import { createHighlighter } from 'shiki'
+
+import { codeTheme } from './codeTheme.ts'
+
+export const bookFiles = [
+  'README.md',
+  '00-table-of-contents.md',
+  '01-readability.md',
+  '02-design.md',
+  '03-typescript.md',
+  '04-polymorphism.md',
+  '05-modules.md',
+  '06-react.md',
+  '07-boundaries.md',
+  '08-testing.md',
+] as const
+
+export async function buildDevelopmentBook(directory: string) {
+  const files = new Map<string, string>()
+  let workspace = ''
+  for (const name of bookFiles) {
+    const path = join(directory, name)
+    let source: string
+    try {
+      if (!(await lstat(path)).isFile()) throw new Error('Expected a regular file')
+      source = await readFile(path, 'utf8')
+    } catch {
+      throw new Error(`Cannot read development book file ${name}. Check DEVELOPMENT_BOOK_PATH.`)
+    }
+    source = source.replaceAll('\r\n', '\n')
+    if (name === 'README.md') {
+      workspace = /^## Working in (.+)$/m.exec(source)?.[1]?.trim().toLowerCase() ?? ''
+      if (!workspace) throw new Error('Missing publication boundary in README.md')
+    }
+    const markdown = publicMarkdown(name, source)
+    if (markdown.toLowerCase().includes(workspace))
+      throw new Error(`Private workspace reference in ${name}`)
+    files.set(name, markdown)
+  }
+
+  const chapters = await renderBook(files)
+  const entries = Object.fromEntries([...files].map(([name, source]) => [name, strToU8(source)]))
+  const archive = zipSync(entries, { mtime: new Date(2000, 0, 1) })
+  return { files, archive, chapters }
+}
+
+// Internal
+
+function publicMarkdown(name: string, source: string) {
+  // The introduction and contents continue into the private workspace guide.
+  if (name === 'README.md') {
+    source = beforeSection(source, '## Working in ', name)
+      .replace(/ · \[Working in .*?\]\(#working-in-.*?\)/, '')
+      .replace(/The \[package chapters\].*\n.*\n/, '')
+  }
+  if (name === '00-table-of-contents.md') {
+    source = beforeSection(source, '## ', name).replace(
+      / · \[Working in .*?\]\(README.md#working-in-.*?\)/,
+      '',
+    )
+  }
+
+  const markdown = source
+    .replace(/(?: · )?\[Next — [^\]]+\]\(\.\.\/[^)]+\)/g, '')
+    .replace(/\[([^\]]+)\]\(\.\.\/[^)]+\)/g, '$1')
+    .replace(/from '@[\w-]+\/(types|json)'/g, "from './$1'")
+    .replace(
+      /^\w+ preserves this distinction when saving an edit\./m,
+      'Preserve this distinction when saving an edit.',
+    )
+    .replace(
+      /^In \w+, the test configuration selects/m,
+      'For example, a test configuration can select',
+    )
+    .trim()
+
+  if (!markdown.startsWith('# ') || /\.\.\/|https?:\/\/|\/Users\/|#working-in-/i.test(markdown)) {
+    throw new Error(`Invalid heading or private reference in ${name}`)
+  }
+  return markdown + '\n'
+}
+
+function beforeSection(source: string, marker: string, name: string) {
+  const end = source.indexOf('\n' + marker)
+  if (end === -1) throw new Error(`Missing publication boundary in ${name}`)
+  return source.slice(0, end)
+}
+
+let highlighter: ReturnType<typeof createHighlighter> | undefined
+
+async function renderBook(files: Map<string, string>) {
+  const tokenizer = await (highlighter ??= createHighlighter({
+    langs: ['ts', 'tsx'],
+    themes: [codeTheme],
+  }))
+  const md = new MarkdownIt({
+    highlight(code, lang) {
+      return tokenizer.codeToHtml(code.trimEnd(), {
+        lang: lang === 'tsx' || lang === 'ts' ? lang : 'text',
+        theme: codeTheme,
+      })
+    },
+  })
+  const anchors = new Map<string, string>()
+  const pages = [...files].map(([name, source]) => {
+    const tokens = md.parse(source, {})
+    const slugger = new GithubSlugger()
+    const prefix =
+      name === 'README.md'
+        ? 'introduction'
+        : name === '00-table-of-contents.md'
+          ? 'contents'
+          : name.slice(3, -3)
+    const title = tokens[1]?.content ?? prefix
+    const label =
+      prefix === 'introduction'
+        ? 'Introduction'
+        : prefix === 'contents'
+          ? 'Contents'
+          : title.replace(/^\d+\. /, '')
+    for (const [index, token] of tokens.entries()) {
+      if (token.type !== 'heading_open') continue
+      const heading = tokens[index + 1]?.content ?? ''
+      const slug = slugger.slug(heading)
+      const id = index === 0 ? prefix : prefix + '-' + slug
+      if (index === 0) anchors.set(name, id)
+      anchors.set(name + '#' + slug, id)
+      token.attrSet('id', id)
+    }
+    return { name, tokens, id: prefix, label, title }
+  })
+
+  return pages.map(({ name, tokens, id: chapterId, label, title }) => {
+    for (const token of tokens) {
+      for (const child of token.children ?? []) {
+        if (child.type === 'image') throw new Error(`Unexpected image in ${name}`)
+        if (child.type !== 'link_open') continue
+        const href = String(child.attrGet('href') ?? '')
+        const id = anchors.get(href.startsWith('#') ? name + href : href)
+        if (!id) throw new Error(`Unresolved development book link in ${name}`)
+        child.attrSet('href', '#' + id)
+      }
+    }
+
+    // React renders the chapter title and navigation. Keep the original links in the downloads.
+    const body = tokens.slice(3)
+    if (/^\[(Contents|Introduction|Table of contents)\]\(/.test(body[1]?.content ?? ''))
+      body.splice(0, 3)
+    if (/^\[(Next — |Begin with readability)/.test(body.at(-2)?.content ?? '')) body.splice(-3)
+    for (const token of body) {
+      if (token.type === 'heading_open' || token.type === 'heading_close')
+        token.tag = 'h' + Math.min(6, Number(token.tag.slice(1)) + 1)
+    }
+    return { id: chapterId, label, title, name, html: md.renderer.render(body, md.options, {}) }
+  })
+}

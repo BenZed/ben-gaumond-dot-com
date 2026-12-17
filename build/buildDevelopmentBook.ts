@@ -8,7 +8,7 @@ import { createHighlighter } from 'shiki'
 
 import { codeTheme } from './codeTheme.ts'
 
-export const bookFiles = [
+export const BOOK_FILES = [
   'README.md',
   '00-table-of-contents.md',
   '01-readability.md',
@@ -21,21 +21,21 @@ export const bookFiles = [
   '08-testing.md',
 ] as const
 
-const templates = {
+const TEMPLATES = {
   'AGENTS.md': 'AGENTS.md',
   'README.md': 'workbench/README.md',
   'ETHOS.md': 'workbench/dev/ETHOS.md',
-}
+} as const
 
-export const publicationFiles = [
-  ...bookFiles.map((name) => 'docs/' + name),
-  ...Object.keys(templates).map((name) => 'agents/' + name),
-]
+export const PUBLICATION_FILES = [
+  ...BOOK_FILES.map((name) => `docs/${name}` as const),
+  ...Object.keys(TEMPLATES).map((name) => `agents/${name as string & keyof typeof TEMPLATES}` as const),
+] as const
 
 export async function buildDevelopmentBook(directory: string) {
   const files = new Map<string, string>()
   let workspace = ''
-  for (const name of bookFiles) {
+  for (const name of BOOK_FILES) {
     const source = await readSource(directory, 'docs', name)
     if (name === 'README.md') {
       workspace = /^## Working in (.+)$/m.exec(source)?.[1]?.trim().toLowerCase() ?? ''
@@ -53,7 +53,7 @@ export async function buildDevelopmentBook(directory: string) {
     'workbench/branches/': new Uint8Array(),
     'workbench/scripts/': new Uint8Array(),
   }
-  for (const [name, path] of Object.entries(templates)) {
+  for (const [name, path] of Object.entries(TEMPLATES)) {
     const template = await readSource(directory, 'agents', name)
     if (!template.trim()) throw new Error('Empty agent template ' + name)
     entries[path] = strToU8(template)

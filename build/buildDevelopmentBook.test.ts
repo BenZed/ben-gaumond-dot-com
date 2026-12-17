@@ -8,7 +8,7 @@ import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 
 import { DevelopmentBookPage } from '../client/pages/DevelopmentBookPage'
-import { bookFiles, buildDevelopmentBook } from './buildDevelopmentBook'
+import { BOOK_FILES, buildDevelopmentBook } from './buildDevelopmentBook'
 
 let root: string
 let directory: string
@@ -20,7 +20,7 @@ beforeEach(async () => {
   await mkdir(join(root, 'agents'))
   for (const name of ['AGENTS.md', 'ETHOS.md', 'README.md', 'private.md'])
     await writeFile(join(root, 'agents', name), 'Template ' + name)
-  for (const name of bookFiles) await writeFile(join(directory, name), '# ' + name)
+  for (const name of BOOK_FILES) await writeFile(join(directory, name), '# ' + name)
   await writeFile(
     join(directory, 'README.md'),
     '# Intro\n\n[Start](01-readability.md#first)\n\n## Working in ExampleRepo\nPrivate notes',
@@ -51,7 +51,7 @@ test('publishes only public chapters and resolves links within the HTML book', a
       'workbench/dev/ETHOS.md',
       'workbench/scripts/',
       'workbench/branches/',
-      ...bookFiles.map((name) => 'workbench/dev/' + name),
+      ...BOOK_FILES.map((name) => 'workbench/dev/' + name),
     ].sort(),
   )
   expect(files.get('AGENTS.md')).toBe('Template AGENTS.md')

@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 
 import type { Plugin } from 'vite'
 
-import { publicationFiles, buildDevelopmentBook } from './buildDevelopmentBook.ts'
+import { PUBLICATION_FILES, buildDevelopmentBook } from './buildDevelopmentBook.ts'
 
 export function developmentBookPlugin(directory: string) {
   // Give Vite the destination path so it resolves relative assets for the nested page.
@@ -32,7 +32,7 @@ export function developmentBookPlugin(directory: string) {
       this.emitFile({ type: 'asset', fileName: 'dev/agents.zip', source: archive })
     },
     configureServer(server) {
-      const paths = publicationFiles.map((name) => resolve(directory, name))
+      const paths = PUBLICATION_FILES.map((name) => resolve(directory, name))
       server.watcher.add(paths)
       server.watcher.on('all', (_, path) => {
         if (!paths.includes(path)) return

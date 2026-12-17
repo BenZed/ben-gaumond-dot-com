@@ -54,6 +54,12 @@
   border-radius: 0.55rem;
   line-height: 1.4;
 }
+.prose [data-example='avoid'] + pre {
+  outline: 1px solid light-dark(#bf4841, #e67b70);
+}
+.prose [data-example='prefer'] + pre {
+  outline: 1px solid light-dark(#38794c, #76bb8a);
+}
 .prose pre code {
   display: block;
   overflow-x: auto;

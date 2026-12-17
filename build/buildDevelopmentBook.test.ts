@@ -138,3 +138,29 @@ test('renders highlighted examples and download links before hydration', async (
   expect(html).toMatch(/(?:&lt;|&#x3C;)script/u)
   expect(html).not.toContain('<script>')
 })
+
+test('marks recommendations beside code without changing the snippet or neutral examples', async () => {
+  const labels = [
+    '❌ **Avoid** losing the type.',
+    '✅ **Prefer** preserving it.',
+    '**Keep** the fallback.',
+    'We **Prefer** plain text here.',
+    '**Avoid**',
+    '**Prefer**',
+  ]
+  const snippet = '\n\n```ts\nconst answer = 42\n```'
+  await writeFile(
+    join(directory, '02-design.md'),
+    '# Design\n\n' + labels.map((label) => label + snippet).join('\n\n'),
+  )
+  const { chapters, archive } = await buildDevelopmentBook(root)
+  const html = chapters.find((chapter) => chapter.id === 'design')?.html ?? ''
+  expect(html).toContain('<p data-example="avoid">❌ <strong>Avoid</strong>')
+  expect(html).toContain('<p data-example="prefer">✅ <strong>Prefer</strong>')
+  expect(html.match(/data-example=/g)).toHaveLength(4)
+  const blocks = html.match(/<pre[\s\S]*?<\/pre>/g) ?? []
+  expect(blocks).toHaveLength(labels.length)
+  for (const block of blocks) expect(block.replace(/<[^>]*>/g, '')).toBe('const answer = 42')
+  const source = unzipSync(archive)['workbench/dev/02-design.md']
+  expect(source && strFromU8(source)).toContain(labels.join(snippet + '\n\n'))
+})

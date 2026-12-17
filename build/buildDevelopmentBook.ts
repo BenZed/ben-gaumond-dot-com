@@ -181,7 +181,12 @@ async function renderBook(files: Map<string, string>) {
     if (/^\[(Contents|Introduction|Table of contents)\]\(/.test(body[1]?.content ?? ''))
       body.splice(0, 3)
     if (/^\[(Next — |Begin with readability)/.test(body.at(-2)?.content ?? '')) body.splice(-3)
-    for (const token of body) {
+    for (const [index, token] of body.entries()) {
+      if (token.type === 'paragraph_open') {
+        const text = body[index + 1]?.content ?? ''
+        if (/^(?:❌ )?\*\*Avoid\*\*/u.test(text)) token.attrSet('data-example', 'avoid')
+        if (/^(?:✅ )?\*\*Prefer\*\*/u.test(text)) token.attrSet('data-example', 'prefer')
+      }
       if (token.type === 'heading_open' || token.type === 'heading_close')
         token.tag = 'h' + Math.min(6, Number(token.tag.slice(1)) + 1)
     }

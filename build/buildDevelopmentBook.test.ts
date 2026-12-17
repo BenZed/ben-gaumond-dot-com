@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
+import { readFile, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -75,6 +75,28 @@ test.each([
   await expect(buildDevelopmentBook(root)).rejects.toThrow('02-design.md')
 })
 
+test('ignores private notes but includes template changes in the archive fingerprint', async () => {
+  const first = await buildDevelopmentBook(root)
+  await writeFile(
+    join(directory, 'README.md'),
+    (await readFile(join(directory, 'README.md'), 'utf8')).replace(
+      'Private notes',
+      'Changed notes',
+    ),
+  )
+  const second = await buildDevelopmentBook(root)
+  expect(second.archive).toEqual(first.archive)
+  await writeFile(join(root, 'agents', 'ETHOS.md'), 'Updated template')
+  expect((await buildDevelopmentBook(root)).archive).not.toEqual(first.archive)
+})
+
+test('rejects a workspace reference in a public template', async () => {
+  await writeFile(join(root, 'agents', 'README.md'), 'Link to ExampleRepo')
+  await expect(buildDevelopmentBook(root)).rejects.toThrow(
+    'Private workspace reference in agents/README.md',
+  )
+})
+
 test('requires the publication boundary', async () => {
   await writeFile(join(directory, 'README.md'), '# Intro\nPrivate notes')
   await expect(buildDevelopmentBook(root)).rejects.toThrow('publication boundary')
@@ -87,7 +109,7 @@ test.each(['missing', 'symlink'])(
     await rm(path)
     if (kind === 'symlink') await symlink(join(directory, 'README.md'), path)
     await expect(buildDevelopmentBook(root)).rejects.toThrow(
-      /^Cannot read docs\/02-design.md. Check ARCHITECT_PATH\.$/,
+      /^Cannot read docs\/02-design.md. Check the publication source\.$/,
     )
   },
 )
@@ -97,7 +119,7 @@ test('rejects a symlink to a private file in place of a template', async () => {
   await rm(path)
   await symlink(join(root, 'agents', 'private.md'), path)
   await expect(buildDevelopmentBook(root)).rejects.toThrow(
-    'Cannot read agents/AGENTS.md. Check ARCHITECT_PATH.',
+    'Cannot read agents/AGENTS.md. Check the publication source.',
   )
 })
 

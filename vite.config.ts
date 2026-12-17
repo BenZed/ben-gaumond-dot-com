@@ -1,5 +1,3 @@
-import { join } from 'node:path'
-
 import { ColorSchemeScript } from '@mantine/core'
 import react from '@vitejs/plugin-react'
 import { createElement } from 'react'
@@ -9,10 +7,10 @@ import { defineConfig } from 'vite'
 import { codeBackgroundPlugin } from './build/codeBackgroundPlugin.ts'
 import { developmentBookPlugin } from './build/developmentBookPlugin.ts'
 import { sitePrerenderPlugin } from './build/sitePrerenderPlugin.ts'
-import { architectDirectory } from './scripts/architect.ts'
+import { publicationDirectory } from './scripts/architect.ts'
 
 export default defineConfig(() => {
-  const book = developmentBookPlugin(join(architectDirectory(), 'dev'))
+  const book = developmentBookPlugin(publicationDirectory())
   return {
     appType: 'mpa',
     base: './',

@@ -29,10 +29,11 @@ const TEMPLATES = {
 
 export const PUBLICATION_FILES = [
   ...BOOK_FILES.map((name) => `docs/${name}` as const),
-  ...Object.keys(TEMPLATES).map((name) => `agents/${name as string & keyof typeof TEMPLATES}` as const),
+  ...Object.keys(TEMPLATES).map((name) => `agents/${name as keyof typeof TEMPLATES}` as const),
 ] as const
 
 export async function buildDevelopmentBook(directory: string) {
+  if (!(await lstat(directory)).isDirectory()) throw new Error('Expected a publication directory')
   const files = new Map<string, string>()
   let workspace = ''
   for (const name of BOOK_FILES) {
@@ -56,6 +57,8 @@ export async function buildDevelopmentBook(directory: string) {
   for (const [name, path] of Object.entries(TEMPLATES)) {
     const template = await readSource(directory, 'agents', name)
     if (!template.trim()) throw new Error('Empty agent template ' + name)
+    if (template.toLowerCase().includes(workspace) || /\.\.\/|\/Users\/|\/home\//i.test(template))
+      throw new Error(`Private workspace reference in agents/${name}`)
     entries[path] = strToU8(template)
   }
   for (const [name, source] of files) entries['workbench/dev/' + name] = strToU8(source)
@@ -73,7 +76,7 @@ async function readSource(directory: string, folder: 'docs' | 'agents', name: st
       throw new Error('Expected a regular file')
     return (await readFile(path, 'utf8')).replaceAll('\r\n', '\n')
   } catch {
-    throw new Error(`Cannot read ${folder}/${name}. Check ARCHITECT_PATH.`)
+    throw new Error(`Cannot read ${folder}/${name}. Check the publication source.`)
   }
 }
 

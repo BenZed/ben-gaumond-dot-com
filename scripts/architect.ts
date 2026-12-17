@@ -10,3 +10,8 @@ export function architectDirectory() {
     )
   return resolve(path)
 }
+
+export function publicationDirectory() {
+  const root = process.env['ARCHITECT_CONTENT_PATH']?.trim() || architectDirectory()
+  return resolve(root, 'dev')
+}

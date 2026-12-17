@@ -5,8 +5,12 @@ inputs:
     description: Read-only access to the private source repository
     required: true
   architect-ref:
-    description: Revision providing the book, agent templates and validator
+    description: Pinned revision providing the validator and its dependencies
     default: 3c9acc657a656bc53320985174430f7a4acf0416
+outputs:
+  publication-sha:
+    description: Exact revision containing the book and templates
+    value: ${{ steps.publication.outputs.commit }}
 runs:
   using: composite
   steps:
@@ -25,7 +29,7 @@ runs:
           echo "::error::Check ARCHITECT_TOKEN, its Contents read access and the pinned revision."
           exit 1
         fi
-    - name: Check out build inputs
+    - name: Check out pinned validation packages
       uses: actions/checkout@v6
       with:
         repository: ${{ github.repository_owner }}/architect
@@ -40,8 +44,22 @@ runs:
           /packages/is/
           /packages/callable/
           /packages/types/
+    - name: Check out publication sources from main
+      id: publication
+      uses: actions/checkout@v6
+      with:
+        repository: ${{ github.repository_owner }}/architect
+        ref: refs/heads/main
+        token: ${{ inputs.architect-token }}
+        persist-credentials: false
+        path: publication
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
           /dev/docs/
           /dev/agents/
+    - name: Select publication sources for website commands
+      shell: bash
+      run: echo 'ARCHITECT_CONTENT_PATH=../publication' >> "$GITHUB_ENV"
     - name: Link the validator and its workspace dependencies
       shell: bash
       working-directory: architect

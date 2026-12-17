@@ -87,7 +87,7 @@ the workspace dependencies and sparse checkout paths. `ARCHITECT_CONTENT_PATH`
 supplies only `dev/docs` and `dev/agents` from Architect's `main`. Locally both
 use `ARCHITECT_PATH` by default. Fork pull requests and Dependabot check formatting only.
 
-At 12:17 UTC daily, the Pages workflow generates the filtered, deterministic archive
+At 12:00 UTC daily, the Pages workflow generates the filtered, deterministic archive
 and compares its SHA-256 with the live `dev/agents.zip`. Matching content skips the
 site build and deployment. A missing archive triggers a build. Other download errors
 fail the check. To force a rebuild, run **Deploy to GitHub Pages** on `main` from

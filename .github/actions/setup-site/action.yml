@@ -4,6 +4,9 @@ inputs:
   architect-token:
     description: Read-only access to the private source repository
     required: true
+  architect-ref:
+    description: Revision providing the book, agent templates and validator
+    default: 3c9acc657a656bc53320985174430f7a4acf0416
 runs:
   using: composite
   steps:
@@ -12,11 +15,21 @@ runs:
         node-version-file: website/.nvmrc
         cache: npm
         cache-dependency-path: website/package-lock.json
+    - name: Verify read access to the pinned build inputs
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.architect-token }}
+        REVISION: ${{ inputs.architect-ref }}
+      run: |
+        if ! gh api --silent "repos/$GITHUB_REPOSITORY_OWNER/architect/contents/package.json?ref=$REVISION"; then
+          echo "::error::Check ARCHITECT_TOKEN, its Contents read access and the pinned revision."
+          exit 1
+        fi
     - name: Check out build inputs
       uses: actions/checkout@v6
       with:
         repository: ${{ github.repository_owner }}/architect
-        ref: 3c9acc657a656bc53320985174430f7a4acf0416
+        ref: ${{ inputs.architect-ref }}
         token: ${{ inputs.architect-token }}
         persist-credentials: false
         path: architect

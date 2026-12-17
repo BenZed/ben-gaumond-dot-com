@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 12 * * *'
   workflow_dispatch:
 
 permissions:
@@ -20,6 +22,9 @@ jobs:
     permissions:
       contents: read
       pages: read
+    outputs:
+      publish: ${{ steps.plan.outputs.publish }}
+      revision: ${{ steps.setup.outputs.publication-sha }}
     env:
       ARCHITECT_PATH: ../architect
     defaults:
@@ -30,19 +35,34 @@ jobs:
         with:
           path: website
           persist-credentials: false
-      - uses: ./website/.github/actions/setup-site
+      - id: setup
+        uses: ./website/.github/actions/setup-site
         with:
           architect-token: ${{ secrets.ARCHITECT_TOKEN }}
-      - uses: actions/configure-pages@v5
-      - run: npm run check
-      - run: npx playwright install --with-deps chromium --only-shell
-      - run: npm run build:pdf
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Check for published content changes
+        id: plan
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: node --import tsx scripts/planPublication.ts
+      - name: Validate and build the site
+        if: steps.plan.outputs.publish == 'true'
+        env:
+          EXPECTED_SHA256: ${{ steps.plan.outputs.digest }}
+        run: |
+          npm run check
+          npx playwright install --with-deps chromium --only-shell
+          npm run build:pdf
+          echo "$EXPECTED_SHA256  build/output/dev/agents.zip" | sha256sum --check
       - uses: actions/upload-pages-artifact@v4
+        if: steps.plan.outputs.publish == 'true'
         with:
           path: website/build/output
 
   deploy:
     needs: build
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -53,3 +73,8 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+      - name: Record deployed revisions
+        env:
+          CONTENT_REVISION: ${{ needs.build.outputs.revision }}
+        run: |
+          echo "Published website \`$GITHUB_SHA\` with content \`$CONTENT_REVISION\`." >> "$GITHUB_STEP_SUMMARY"

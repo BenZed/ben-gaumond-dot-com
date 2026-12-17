@@ -78,11 +78,24 @@ Build scripts can import `buildPDF({ output })` from `scripts/buildPDF.ts` once 
 
 ## GitHub Pages
 
-Both workflows check out the website and Architect side by side. Configure the repository secret `ARCHITECT_TOKEN` with read-only Contents access to Architect. The [setup action](.github/actions/setup-site/action.yml) pins the source revision and lists the directories required by the book and validator. When updating the revision, check the validator’s workspace dependencies and update the sparse checkout as needed.
+Set **Settings → Pages** to **GitHub Actions**. Configure the repository secret
+`ARCHITECT_TOKEN` with read-only Contents access to Architect.
 
-The website runs with `ARCHITECT_PATH=../architect`. Fork pull requests and Dependabot runs check formatting only, without access to private sources. Only `website/build/output` is uploaded to Pages.
+The [setup action](.github/actions/setup-site/action.yml) keeps two separate checkouts.
+`ARCHITECT_PATH` supplies pinned validator packages. When updating the pin, review
+the workspace dependencies and sparse checkout paths. `ARCHITECT_CONTENT_PATH`
+supplies only `dev/docs` and `dev/agents` from Architect's `main`. Locally both
+use `ARCHITECT_PATH` by default. Fork pull requests and Dependabot check formatting only.
 
-In the GitHub repository, open **Settings → Pages** and select **GitHub Actions** as the publishing source. The deployment workflow runs `npm run build:pdf` and publishes `build/output` on pushes to `main`. You can also run it from the Actions tab. Relative asset paths support the repository subpath and a custom domain. Set up the custom domain in Pages settings when DNS is ready.
+At 12:17 UTC daily, the Pages workflow generates the filtered, deterministic archive
+and compares its SHA-256 with the live `dev/agents.zip`. Matching content skips the
+site build and deployment. A missing archive triggers a build. Other download errors
+fail the check. To force a rebuild, run **Deploy to GitHub Pages** on `main` from
+the Actions tab. Pushes to the website's `main` also force a rebuild.
+
+The workflow checks the finished archive against the expected digest before uploading
+only `website/build/output`. The deployment summary records both website and content
+commits. Scheduled runs begin once this workflow is on the default branch.
 
 ## Content
 

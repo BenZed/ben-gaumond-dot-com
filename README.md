@@ -78,7 +78,9 @@ Build scripts can import `buildPDF({ output })` from `scripts/buildPDF.ts` once 
 
 ## GitHub Pages
 
-The workflows still need to provision Architect and set `ARCHITECT_PATH` before `npm ci`.
+Both workflows check out the website and Architect side by side. Configure the repository secret `ARCHITECT_TOKEN` with read-only Contents access to Architect. The [setup action](.github/actions/setup-site/action.yml) pins the source revision and lists the directories required by the book and validator. When updating the revision, check the validator’s workspace dependencies and update the sparse checkout as needed.
+
+The website runs with `ARCHITECT_PATH=../architect`. Fork pull requests and Dependabot runs check formatting only, without access to private sources. Only `website/build/output` is uploaded to Pages.
 
 In the GitHub repository, open **Settings → Pages** and select **GitHub Actions** as the publishing source. The deployment workflow runs `npm run build:pdf` and publishes `build/output` on pushes to `main`. You can also run it from the Actions tab. Relative asset paths support the repository subpath and a custom domain. Set up the custom domain in Pages settings when DNS is ready.
 

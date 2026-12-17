@@ -20,20 +20,26 @@ jobs:
     permissions:
       contents: read
       pages: read
+    env:
+      ARCHITECT_PATH: ../architect
+    defaults:
+      run:
+        working-directory: website
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
         with:
-          node-version: 22
-          cache: npm
+          path: website
+          persist-credentials: false
+      - uses: ./website/.github/actions/setup-site
+        with:
+          architect-token: ${{ secrets.ARCHITECT_TOKEN }}
       - uses: actions/configure-pages@v5
-      - run: npm ci
       - run: npm run check
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm run build:pdf
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: build/output
+          path: website/build/output
 
   deploy:
     needs: build

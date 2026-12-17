@@ -1,14 +1,44 @@
 name: Check
 on: [push, pull_request]
+
+permissions:
+  contents: read
+
 jobs:
   check:
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
+    env:
+      ARCHITECT_PATH: ../architect
+    defaults:
+      run:
+        working-directory: website
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
+          path: website
+          persist-credentials: false
+      - uses: ./website/.github/actions/setup-site
+        with:
+          architect-token: ${{ secrets.ARCHITECT_TOKEN }}
       - run: npm run check
       - run: npm run build
+
+  # External contributions must never run with the private checkout.
+  formatting:
+    if: >-
+      github.actor == 'dependabot[bot]' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run fmt:check

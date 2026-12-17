@@ -1,0 +1,39 @@
+name: Prepare website
+description: Install the pinned validation workspace, public book sources and website dependencies
+inputs:
+  architect-token:
+    description: Read-only access to the private source repository
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version-file: website/.nvmrc
+        cache: npm
+        cache-dependency-path: website/package-lock.json
+    - name: Check out build inputs
+      uses: actions/checkout@v6
+      with:
+        repository: ${{ github.repository_owner }}/architect
+        ref: 3c9acc657a656bc53320985174430f7a4acf0416
+        token: ${{ inputs.architect-token }}
+        persist-credentials: false
+        path: architect
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /package.json
+          /package-lock.json
+          /packages/is/
+          /packages/callable/
+          /packages/types/
+          /dev/docs/
+          /dev/agents/
+    - name: Link the validator and its workspace dependencies
+      shell: bash
+      working-directory: architect
+      run: npm ci --workspace @architect/is --include-workspace-root=false --omit=dev --ignore-scripts --no-audit --no-fund
+    - name: Install website dependencies
+      shell: bash
+      working-directory: website
+      run: npm ci

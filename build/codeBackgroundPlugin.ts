@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-import { createCssVariablesTheme, createHighlighter } from 'shiki'
+import { createHighlighter } from 'shiki'
 import type { CodeBackgroundFile } from 'virtual:resume-code-background'
 import type { Plugin } from 'vite'
 
+import { codeTheme as theme } from './codeTheme.ts'
 const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 const MODULE_ID = 'virtual:resume-code-background'
 const RESOLVED_ID = `\0${MODULE_ID}`
@@ -17,11 +18,6 @@ const SOURCE_PATHS = [
 ]
 
 export function codeBackgroundPlugin(): Plugin {
-  const theme = createCssVariablesTheme({
-    name: 'resume-code',
-    variablePrefix: '--site-code-',
-    fontStyle: false,
-  })
   let highlighter: ReturnType<typeof createHighlighter> | undefined
 
   return {

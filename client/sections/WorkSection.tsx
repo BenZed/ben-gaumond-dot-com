@@ -13,7 +13,10 @@ export type WorkSectionProps = {
 }
 
 export function WorkSection({ work, positions }: WorkSectionProps) {
-  const caseStudies = useCaseStudyPositions(work.caseStudies, positions)
+  const byId = useMemo(
+    () => new Map(positions.map((position) => [position.id, position])),
+    [positions],
+  )
 
   return (
     <Section
@@ -23,38 +26,9 @@ export function WorkSection({ work, positions }: WorkSectionProps) {
       title={work.section.title}
     >
       <Section.Header aside={work.aside} />
-      {caseStudies.map(({ study, relatedPositions }) => (
-        <CaseStudy
-          key={study.title}
-          study={study}
-          positions={relatedPositions}
-          artwork={work.artwork}
-        />
+      {work.caseStudies.map((study) => (
+        <CaseStudy key={study.order} study={study} positions={byId} />
       ))}
     </Section>
   )
-}
-
-// Internal
-
-/** Resolves each study's position IDs in their configured order. */
-function useCaseStudyPositions(
-  caseStudies: Resume['work']['caseStudies'],
-  positions: readonly Position[],
-) {
-  return useMemo(() => {
-    const positionsById = new Map(positions.map((position) => [position.id, position]))
-
-    return caseStudies.map((study) => {
-      const relatedPositions = study.positionIds.map((id) => {
-        const position = positionsById.get(id)
-        if (!position) {
-          throw new Error(`Case study "${study.title}" references unknown position "${id}"`)
-        }
-        return position
-      })
-
-      return { study, relatedPositions }
-    })
-  }, [caseStudies, positions])
 }

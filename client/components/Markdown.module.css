@@ -1,0 +1,107 @@
+.prose {
+  font-size: 1.095rem;
+  line-height: 1.7;
+  color: var(--site-secondary);
+  overflow-wrap: anywhere;
+}
+.prose :is(h3, h4, h5, h6) {
+  margin: 2.75rem 0 1rem;
+  font-family: var(--mantine-font-family-headings);
+  font-stretch: 82%;
+  font-weight: 900;
+  font-size: 1.65rem;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--site-heading);
+}
+.prose :is(h4, h5, h6) {
+  font-size: 1.3rem;
+  color: var(--site-text);
+}
+.prose a {
+  color: var(--site-accent);
+  text-underline-offset: 0.18em;
+}
+.prose strong {
+  color: var(--site-text);
+}
+.prose li {
+  margin-bottom: 0.55rem;
+}
+.prose :is(ul, ol) {
+  padding-left: 1.35em;
+}
+.prose li::marker {
+  color: var(--site-accent);
+  font-weight: 700;
+}
+.prose code {
+  font:
+    0.87em/1.55 ui-monospace,
+    monospace;
+}
+.prose :not(pre) > code {
+  background: var(--site-panel);
+  padding: 0.1em 0.24em;
+  border-radius: 0.25rem;
+}
+.prose pre {
+  --site-code-background: var(--site-panel);
+  position: relative;
+  max-width: 100%;
+  background: var(--site-panel);
+  padding: 1.1rem 3rem 1.1rem 1.2rem;
+  border-radius: 0.55rem;
+  line-height: 1.4;
+}
+.prose pre code {
+  display: block;
+  overflow-x: auto;
+}
+.prose button {
+  vertical-align: middle;
+  color: var(--site-muted);
+  margin-left: 0.35rem;
+}
+.prose pre button {
+  position: absolute;
+  right: 0.4rem;
+  top: 0.4rem;
+  background: var(--site-panel);
+}
+.prose table {
+  border-collapse: collapse;
+  font-size: 0.93rem;
+  line-height: 1.55;
+  width: 100%;
+}
+.prose :is(td, th) {
+  padding: 0.8rem 0.6rem 0.8rem 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--site-border);
+}
+.prose :is(th, td:first-child) {
+  color: var(--site-text);
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .prose {
+    font-size: 1rem;
+  }
+  .prose table {
+    font-size: 0.875rem;
+  }
+  .prose :is(td, th):first-child {
+    width: 36%;
+  }
+}
+@media print {
+  .prose button {
+    display: none;
+  }
+  .prose pre {
+    white-space: pre-wrap;
+    break-inside: avoid;
+  }
+}

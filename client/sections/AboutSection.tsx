@@ -1,5 +1,6 @@
 import { Box, Text } from '@mantine/core'
 
+import { MarkdownBody } from '../components/MarkdownBody'
 import { Section } from '../components/Section'
 import type { Resume } from '../util/Resume'
 
@@ -26,11 +27,7 @@ export function AboutSection({ about, location, technologyLabels }: AboutSection
     >
       <Section.Header className={styles['about-header']} />
       <Box className={styles['about-copy']}>
-        {about.paragraphs.map((paragraph) => (
-          <Text component="p" key={paragraph}>
-            {paragraph}
-          </Text>
-        ))}
+        <MarkdownBody body={about.body} headingOffset={2} />
         <Text component="p" className={styles['about-footnote']}>
           {technologyList} · {location}
         </Text>

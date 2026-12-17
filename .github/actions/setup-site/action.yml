@@ -1,0 +1,70 @@
+name: Prepare website
+description: Install the pinned validation workspace, public book sources and website dependencies
+inputs:
+  architect-token:
+    description: Read-only access to the private source repository
+    required: true
+  architect-ref:
+    description: Pinned revision providing the validator and its dependencies
+    default: 3c9acc657a656bc53320985174430f7a4acf0416
+outputs:
+  publication-sha:
+    description: Exact revision containing the book and templates
+    value: ${{ steps.publication.outputs.commit }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version-file: website/.nvmrc
+        cache: npm
+        cache-dependency-path: website/package-lock.json
+    - name: Verify read access to the pinned build inputs
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.architect-token }}
+        REVISION: ${{ inputs.architect-ref }}
+      run: |
+        if ! gh api --silent "repos/$GITHUB_REPOSITORY_OWNER/architect/contents/package.json?ref=$REVISION"; then
+          echo "::error::Check ARCHITECT_TOKEN, its Contents read access and the pinned revision."
+          exit 1
+        fi
+    - name: Check out pinned validation packages
+      uses: actions/checkout@v6
+      with:
+        repository: ${{ github.repository_owner }}/architect
+        ref: ${{ inputs.architect-ref }}
+        token: ${{ inputs.architect-token }}
+        persist-credentials: false
+        path: architect
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /package.json
+          /package-lock.json
+          /packages/is/
+          /packages/callable/
+          /packages/types/
+    - name: Check out publication sources from main
+      id: publication
+      uses: actions/checkout@v6
+      with:
+        repository: ${{ github.repository_owner }}/architect
+        ref: refs/heads/main
+        token: ${{ inputs.architect-token }}
+        persist-credentials: false
+        path: publication
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /dev/docs/
+          /dev/agents/
+    - name: Select publication sources for website commands
+      shell: bash
+      run: echo 'ARCHITECT_CONTENT_PATH=../publication' >> "$GITHUB_ENV"
+    - name: Link the validator and its workspace dependencies
+      shell: bash
+      working-directory: architect
+      run: npm ci --workspace @architect/is --include-workspace-root=false --omit=dev --ignore-scripts --no-audit --no-fund
+    - name: Install website dependencies
+      shell: bash
+      working-directory: website
+      run: npm ci

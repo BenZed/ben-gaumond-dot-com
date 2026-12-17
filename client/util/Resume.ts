@@ -1,31 +1,36 @@
-import type source from '../../content/resume.json'
+import type { RootContent } from 'hast'
+
+import type { ResumeContent } from '../../build/readResumeContent'
 import type { Immutable } from './Immutable'
 
-export type Resume = Immutable<
-  Omit<ResumeSource, 'experience'> & {
-    experience: Omit<ResumeSource['experience'], 'positions'> & { positions: PositionSource[] }
+export type ResumeSource = Omit<ResumeContent, 'experience' | 'work'> & {
+  experience: Omit<ResumeContent['experience'], 'positions'> & { positions: PositionSource[] }
+  work: ResumeContent['work'] & {
+    caseStudies: CaseStudySource[]
   }
->
+}
 
+export type Resume = Immutable<ResumeSource>
 export type Position = Resume['experience']['positions'][number]
-
 export type Tool = Resume['tools'][number]
-
-export type ResumeSection = Resume['experience' | 'work' | 'about']['section']
 
 // Internal
 
-type ResumeSource = typeof source
+type CaseStudySource = {
+  title: string
+  order: number
+  relatedPositions: readonly string[]
+  previewIds: string[]
+  url?: string | undefined
+  artwork?: { label: string; accent: string } | undefined
+  body: RootContent[]
+}
 
-type SourcePosition = ResumeSource['experience']['positions'][number]
-type SourceProject = NonNullable<SourcePosition['project']>
-type PositionSource = Omit<SourcePosition, 'description' | 'skills' | 'project'> & {
-  description: string[]
-  skills: string[]
+type PositionSource = ResumeContent['experience']['positions'][number] & {
   project?: {
-    title: SourceProject['title']
-    url?: SourceProject['url']
+    title: string
+    url?: string
     embedUrl?: string
-    preview?: SourceProject['preview']
+    preview?: { src: string; poster: string; width: number; height: number }
   }
 }

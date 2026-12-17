@@ -1,0 +1,138 @@
+.reader {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 45rem);
+  gap: clamp(2rem, 6vw, 6rem);
+  padding-top: 3.5rem;
+  align-items: start;
+}
+.rail {
+  position: sticky;
+  top: calc(var(--site-header-height) + 3.5rem);
+  max-height: calc(100dvh - var(--site-header-height) - 5rem);
+  overflow: auto;
+}
+.rail nav {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--site-border);
+  margin-bottom: 1rem;
+}
+.rail nav a {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  text-decoration: none;
+  color: var(--site-secondary);
+  font-size: 0.95rem;
+  font-weight: 550;
+  padding: 0.4rem 0;
+}
+.rail nav a:hover,
+.paging a:hover {
+  color: var(--site-accent);
+  text-decoration: underline;
+}
+.rail nav span {
+  font:
+    0.72rem ui-monospace,
+    monospace;
+  color: var(--site-muted);
+}
+.eyebrow {
+  composes: eyebrow from '../Typography.module.css';
+  color: var(--site-accent);
+  margin: 0;
+  letter-spacing: 0.17em;
+}
+.rail p {
+  line-height: 36px;
+  margin-bottom: 0.6rem;
+}
+.chapters {
+  min-width: 0;
+}
+.chapters article {
+  margin-bottom: 4rem;
+}
+.chapters h1,
+.chapters h2 {
+  margin: 1.1rem 0 2rem;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.chapters h1 {
+  font-size: clamp(2.6rem, 5.8vw, 4.85rem);
+}
+.chapters h2 {
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+}
+.chapters article:first-child p:first-child {
+  font-size: 1.25em;
+  line-height: 1.5;
+  color: var(--site-text);
+}
+.actions :is(a, button) {
+  color: var(--site-muted);
+}
+.actions :is(a, button):hover {
+  color: var(--site-accent);
+  background: var(--site-panel);
+}
+.paging {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--site-border);
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+}
+.paging a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--site-accent);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.paging a:has(svg:last-child) {
+  margin-left: auto;
+}
+.setup {
+  color: var(--site-secondary);
+}
+.setup > * {
+  max-width: 100%;
+}
+@media (max-width: 880px) {
+  .rail {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    margin-bottom: 1.5rem;
+  }
+  .rail nav {
+    display: none;
+  }
+  .reader {
+    display: block;
+    max-width: 45rem;
+    margin: auto;
+    padding-top: 2rem;
+  }
+}
+@media print {
+  .rail,
+  .actions,
+  .paging {
+    display: none;
+  }
+  .reader {
+    display: block;
+    padding: 0;
+  }
+  .chapters article + article {
+    break-before: page;
+  }
+}

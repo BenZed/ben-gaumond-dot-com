@@ -1,14 +1,16 @@
 import { assert, expect, test } from 'vitest'
 
-import { App, type Resume } from '../client'
-import resume from '../content/resume.json' with { type: 'json' }
-import { renderResumePage } from './resumePrerenderPlugin'
+import { loadPage, type Resume } from '../client'
+import { buildResume } from './buildResume'
+import { compileMarkdown, parseMarkdown } from './parseMarkdown'
+import { renderPage } from './sitePrerenderPlugin'
 
+const resume = buildResume()
 const template =
-  '<!doctype html><html><head><!--resume-data--></head><body><div id="root" data-template-root><!--app-html--></div></body></html>'
+  '<!doctype html><html><head><!--page-metadata--><!--page-data--></head><body><div id="root" data-template-root><!--app-html--></div></body></html>'
 
-test('the prerendered page includes resume HTML and matching hydration data', () => {
-  const page = renderResumePage(template, resume, App)
+test('the prerendered page includes resume HTML and matching hydration data', async () => {
+  const page = await renderPage(template, { kind: 'resume', data: resume }, loadPage)
   expect(page).toMatch(/<div id="root" data-template-root>[\s\S]*?<main\b/u)
   expect(page.match(/<div\b[^>]*\bid="root"/gu)).toHaveLength(1)
   expect(page).toContain(resume.basics.summary)
@@ -37,16 +39,39 @@ test('the prerendered page includes resume HTML and matching hydration data', ()
 
   const head = /<head>[\s\S]*?<\/head>/u.exec(page)?.[0]
   assert.ok(head)
-  const snapshot = /<script type="application\/json" id="resume-data">(.*?)<\/script>/u.exec(
+  const snapshot = /<script type="application\/json" id="page-data">(.*?)<\/script>/u.exec(
     head,
   )?.[1]
   assert.ok(snapshot)
   const payload: unknown = JSON.parse(snapshot)
-  expect(payload).toEqual(resume)
+  expect(payload).toEqual({ kind: 'resume', data: resume })
 })
 
-test('renders toolkit areas, case studies, biography paragraphs and role skills', () => {
-  const fixture = structuredClone(resume)
+test('renders toolkit areas, case studies, biography paragraphs and role skills', async () => {
+  const fixture = structuredClone(
+    buildResume([
+      {
+        file: 'test.md',
+        document: `---
+title: Example project
+order: 1
+relatedPositions: [global-mechanic]
+url: https://example.com/project
+---
+
+Example project summary.
+
+:::screen
+
+## Some details
+
+Example project detail.
+
+:::
+`,
+      },
+    ]),
+  )
   const area = fixture.toolkit.areas.find(({ toolIds }) => toolIds.includes('extendscript'))
   const study = fixture.work.caseStudies[0]
   const emptyRole = fixture.experience.positions.find(({ id }) => id === 'edynamic-learning')
@@ -71,12 +96,9 @@ test('renders toolkit areas, case studies, biography paragraphs and role skills'
   fixture.toolkit.areas = [area]
   area.toolIds = ['extendscript', 'typescript']
   area.summary = 'Example toolkit summary'
-  study.positionIds = [skilledRole.id]
-  study.challenge = 'Example project challenge'
-  study.contribution = 'Example project contribution'
-  study.outcome = 'Example project outcome'
-  study.url = 'https://example.com/project'
-  fixture.about.paragraphs = ['Example first paragraph', 'Example second paragraph']
+  fixture.about.body = compileMarkdown(
+    parseMarkdown('Example **first** paragraph\n\nExample second paragraph').tree,
+  )
   emptyRole.description = []
   emptyRole.dates = { start: '2023-04' }
   emptyRole.skills = []
@@ -92,14 +114,14 @@ test('renders toolkit areas, case studies, biography paragraphs and role skills'
       ),
     },
   }
-  const page = renderResumePage(template, fixtureWithRoleSkill, App)
+  const page = await renderPage(template, { kind: 'resume', data: fixtureWithRoleSkill }, loadPage)
   const [, markup = ''] = page.split('<body>')
   for (const text of [
     area.summary,
-    study.challenge,
-    study.contribution,
-    study.outcome,
-    ...fixture.about.paragraphs,
+    'Example project summary.',
+    'Example project detail.',
+    'Example <strong>first</strong> paragraph',
+    'Example second paragraph',
     skill,
   ]) {
     expect(markup).toContain(text)
@@ -127,7 +149,7 @@ test('renders toolkit areas, case studies, biography paragraphs and role skills'
   expect(emptyRoleMarkup).not.toMatch(/<details\b/u)
 })
 
-test('offers an inline player for an embeddable project without loading the iframe', () => {
+test('offers an inline player for an embeddable project without loading the iframe', async () => {
   const projectPosition = resume.experience.positions.find(
     ({ id }) => id === 'pbs-scribbles-ink-s1',
   )
@@ -147,7 +169,7 @@ test('offers an inline player for an embeddable project without loading the ifra
     },
   }
 
-  const page = renderResumePage(template, fixture, App)
+  const page = await renderPage(template, { kind: 'resume', data: fixture }, loadPage)
   const [, markup = ''] = page.split('<body>')
   expect(markup).toContain('Play inline')
   expect(markup).toContain(`href="${project.url}">${project.title}</a>`)
@@ -164,15 +186,34 @@ test('offers an inline player for an embeddable project without loading the ifra
 
 test.each(['featured', 'grouped'] as const)(
   'rejects unknown %s tool IDs during prerendering',
-  (list) => {
+  async (list) => {
     const fixture = structuredClone(resume)
     const area = fixture.toolkit.areas[0]
     assert.ok(area)
-    const ids = list === 'featured' ? fixture.toolkit.featuredToolIds : area.toolIds
-    ids.push('missing-tool')
+    if (list === 'featured')
+      fixture.toolkit.featuredToolIds = [...fixture.toolkit.featuredToolIds, 'missing-tool']
+    else area.toolIds = [...area.toolIds, 'missing-tool']
 
-    expect(() => renderResumePage(template, fixture, App)).toThrow(
+    await expect(renderPage(template, { kind: 'resume', data: fixture }, loadPage)).rejects.toThrow(
       /Unknown toolkit tool ID: "missing-tool"/u,
     )
   },
 )
+
+test('the reader restores highlighted markup from the page and has its own title', async () => {
+  const chapter = {
+    id: 'design',
+    title: 'Design',
+    label: 'Design',
+    html: '<p>Only one copy</p>',
+  }
+  const book = { kind: 'book', data: { name: 'A & B', chapters: [chapter] } } as const
+  const html = await renderPage(template, book, loadPage)
+  expect(html).toContain('<title>Development book — A &amp; B</title>')
+  expect(html).toContain('id="design-body"')
+  expect(html.match(/Only one copy/g)).toHaveLength(1)
+  expect(html).not.toContain('resume.pdf')
+  const development = await renderPage(template, book)
+  expect(development).toContain('<div id="root" data-template-root></div>')
+  expect(development).toContain('\\u003cp>Only one copy')
+})

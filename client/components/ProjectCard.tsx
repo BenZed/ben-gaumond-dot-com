@@ -4,6 +4,7 @@ import type { ProjectPosition } from '../util/ProjectPosition'
 import type { Resume } from '../util/Resume'
 import { ExternalLink } from './ExternalLink'
 import { IframePlayer } from './IframePlayer'
+import { MarkdownBody } from './MarkdownBody'
 import { ProjectPreview } from './ProjectPreview'
 
 import typography from '../Typography.module.css'
@@ -11,7 +12,7 @@ import styles from './ProjectCard.module.css'
 
 export type ProjectCardProps = {
   readonly position: Pick<ProjectPosition, 'company' | 'dates' | 'highlights' | 'project'>
-  readonly artwork: Resume['work']['artwork']
+  readonly artwork: Resume['work']['caseStudies'][number]['artwork']
   readonly index: number
 }
 
@@ -35,9 +36,9 @@ export function ProjectCard({ position, artwork, index }: ProjectCardProps) {
           <Box component="span" className={styles['drawing-circle']} />
           <Box component="span" className={styles['drawing-square']} />
           <Box component="span" className={styles['art-label']}>
-            {artwork.label}
+            {artwork?.label ?? title}
             <br />
-            <em>{artwork.accent}</em>
+            {artwork && <em>{artwork.accent}</em>}
           </Box>
           <Box component="span" className={styles['art-number']}>
             0{index + 1}
@@ -52,7 +53,9 @@ export function ProjectCard({ position, artwork, index }: ProjectCardProps) {
           {position.company} / {position.dates.start.slice(0, 4)}
         </Text>
         <Title order={4}>{title}</Title>
-        <Text component="p">{position.highlights[0]}</Text>
+        <Text component="p">
+          <MarkdownBody body={position.highlights[0] ?? []} />
+        </Text>
         {projectUrl && (embedUrl || !linkedPreview) && (
           <Stack align="flex-start" gap="xs">
             {embedUrl && <IframePlayer src={embedUrl} title={title} />}

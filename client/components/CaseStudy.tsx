@@ -1,9 +1,9 @@
-import { Anchor, Box, Group, Stack, Text, Title } from '@mantine/core'
-import { useMemo } from 'react'
+import { Anchor, Group, Stack, Title } from '@mantine/core'
 
 import { isProjectPosition } from '../util/ProjectPosition'
 import type { Position, Resume } from '../util/Resume'
 import { ExternalLink } from './ExternalLink'
+import { MarkdownBody } from './MarkdownBody'
 import { ProjectCard } from './ProjectCard'
 
 import typography from '../Typography.module.css'
@@ -11,33 +11,51 @@ import styles from './CaseStudy.module.css'
 
 export type CaseStudyProps = {
   readonly study: Resume['work']['caseStudies'][number]
-  readonly positions: readonly Position[]
-  readonly artwork: Resume['work']['artwork']
+  readonly positions: ReadonlyMap<string, Position>
 }
 
-export function CaseStudy({ study, positions, artwork }: CaseStudyProps) {
-  const { projectPositions, relatedRoles, details } = useCaseStudyDetails(study, positions)
-
+export function CaseStudy({ study, positions }: CaseStudyProps) {
+  const projectPositions = study.previewIds.map((id) => {
+    const position = positions.get(id)
+    if (!position || !isProjectPosition(position)) throw new Error('Missing preview position ' + id)
+    return position
+  })
+  const relatedRoles = study.relatedPositions.map((id) => {
+    const position = positions.get(id)
+    if (!position) throw new Error('Missing related position ' + id)
+    return position
+  })
   return (
     <Stack component="article" className={styles['study']} gap="md">
-      <Stack gap="xs">
+      <div className={styles['body']}>
         <Title order={3}>{study.title}</Title>
-        <Text>{study.summary}</Text>
-      </Stack>
-
-      <Box component="dl" className={styles['details']}>
-        {details.map(({ label, text }) =>
-          text ? (
-            <Box key={label}>
-              <Text component="dt" fw={600}>
-                {label}
-              </Text>
-              <Text component="dd">{text}</Text>
-            </Box>
-          ) : undefined,
-        )}
-      </Box>
-
+        <MarkdownBody
+          body={study.body}
+          headingOffset={2}
+          directives={{
+            screen: ({ key, inline, children }) =>
+              inline ? (
+                <span key={key} className={styles['screen']}>
+                  {children}
+                </span>
+              ) : (
+                <div key={key} className={styles['screen']}>
+                  {children}
+                </div>
+              ),
+            preview: ({ key, argument }) => {
+              const index = projectPositions.findIndex((position) => position.id === argument)
+              const position = projectPositions[index]
+              if (!position) throw new Error('Missing project for ' + argument)
+              return (
+                <div className={styles['preview']} key={key}>
+                  <ProjectCard position={position} artwork={study.artwork} index={index} />
+                </div>
+              )
+            },
+          }}
+        />
+      </div>
       {study.url && <ExternalLink href={study.url} label="View project" />}
 
       {relatedRoles.length > 0 && (
@@ -61,31 +79,6 @@ export function CaseStudy({ study, positions, artwork }: CaseStudyProps) {
           )}
         </Group>
       )}
-
-      {projectPositions.length > 0 && (
-        <Box className={styles['project-grid']}>
-          {projectPositions.map((position, index) => (
-            <ProjectCard key={position.id} position={position} artwork={artwork} index={index} />
-          ))}
-        </Box>
-      )}
     </Stack>
   )
-}
-
-// Internal
-
-/** Groups the linked positions and puts the case study details in display order. */
-function useCaseStudyDetails(study: CaseStudyProps['study'], positions: readonly Position[]) {
-  return useMemo(() => {
-    const projectPositions = positions.filter(isProjectPosition)
-    const relatedRoles = positions.filter((position) => !isProjectPosition(position))
-    const details = [
-      { label: 'Challenge', text: study.challenge },
-      { label: 'Contribution', text: study.contribution },
-      { label: 'Outcome', text: study.outcome },
-    ]
-
-    return { projectPositions, relatedRoles, details }
-  }, [study, positions])
 }

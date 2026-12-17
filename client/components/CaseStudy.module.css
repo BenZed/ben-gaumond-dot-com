@@ -3,26 +3,58 @@
   padding-block: 1.5rem;
 }
 
-.details {
-  display: grid;
-  gap: 0.875rem;
-  margin: 0;
-}
-
-.details dd {
-  margin: 0;
-  color: var(--site-secondary);
-}
-
-.project-grid {
+.body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.75rem;
+  gap: 1rem 1.75rem;
 }
-
+.body > * {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.body > .preview {
+  grid-column: auto;
+}
+.body > .preview:not(.preview + .preview):not(:has(+ .preview)) {
+  grid-column: 1/-1;
+}
+.preview > article {
+  height: 100%;
+}
+.body :is(p, h4, h5, h6, pre, blockquote, ul, ol):not(.preview *) {
+  margin: 0;
+}
+.body :is(h4, h5, h6):not(.preview *) {
+  font: inherit;
+  font-weight: 600;
+  color: var(--site-text);
+}
+.body :is(h4, h5, h6):not(.preview *) + p {
+  color: var(--site-secondary);
+}
+.body > :is(h4, h5, h6) + p {
+  margin-top: -1rem;
+}
+.body div.screen > * + * {
+  margin-top: 0.875rem;
+}
+.body div.screen > :is(h4, h5, h6) + p {
+  margin-top: 0;
+}
+.body :is(pre, blockquote) {
+  padding: 1rem;
+  background: var(--site-panel);
+  overflow: auto;
+}
+.body img {
+  max-width: 100%;
+}
+.body :is(a):not(.preview *) {
+  color: var(--site-accent);
+}
 @media screen and (max-width: 600px) {
-  .project-grid {
-    grid-template-columns: 1fr;
+  .body {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -46,9 +78,12 @@
   .study p {
     font-size: inherit;
   }
-  .details,
+  .body {
+    display: block;
+  }
   .related-roles,
-  .project-grid {
+  .preview,
+  .screen {
     display: none;
   }
 }

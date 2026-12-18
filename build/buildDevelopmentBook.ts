@@ -99,6 +99,10 @@ function publicMarkdown(name: string, source: string) {
     .replace(/\[([^\]]+)\]\(\.\.\/[^)]+\)/g, '$1')
     .replace(/from '@[\w-]+\/(types|json)'/g, "from './$1'")
     .replace(
+      /^For React tests, import `mount` from `@[\w-]+\/test\/react`\.$/m,
+      'For React tests, use a shared `mount` helper.',
+    )
+    .replace(
       /^\w+ preserves this distinction when saving an edit\./m,
       'Preserve this distinction when saving an edit.',
     )

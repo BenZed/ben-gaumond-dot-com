@@ -65,6 +65,18 @@ test('publishes only public chapters and resolves links within the HTML book', a
   for (const content of files.values()) expect(content).not.toMatch(/private|examplerepo/i)
 })
 
+test('keeps the React testing guidance portable in the book and archive', async () => {
+  await writeFile(
+    join(directory, '08-testing.md'),
+    '# Tests\n\nFor React tests, import `mount` from [`@examplerepo/test/react`](../../packages/test/react/mount.ts).',
+  )
+  const { chapters, archive } = await buildDevelopmentBook(root)
+  expect(chapters.at(-1)?.html).toContain('use a shared <code>mount</code> helper')
+  const chapter = unzipSync(archive)['workbench/dev/08-testing.md']
+  expect.assert(chapter)
+  expect(strFromU8(chapter)).toContain('use a shared `mount` helper')
+})
+
 test.each([
   '[missing](02-design.md#missing)',
   '[escape](/outside)',

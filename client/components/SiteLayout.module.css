@@ -8,8 +8,8 @@
   top: -100px;
   left: 16px;
   padding: 12px;
-  background: var(--site-action);
-  color: var(--site-on-action);
+  background: var(--architect-action);
+  color: var(--architect-on-action);
   z-index: 100;
 }
 .skip-link:focus {

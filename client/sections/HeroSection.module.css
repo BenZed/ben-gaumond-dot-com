@@ -15,7 +15,7 @@
   max-width: 450px;
   font-size: 17px;
   line-height: 1.8;
-  color: var(--site-muted);
+  color: var(--architect-muted);
   margin: 0;
 }
 .portrait {
@@ -36,7 +36,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--site-action);
+  background: var(--architect-action);
   mix-blend-mode: color;
   opacity: 0.78;
   pointer-events: none;

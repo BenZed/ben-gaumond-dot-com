@@ -6,17 +6,8 @@
   line-height: 1.6;
   margin: 0 0 var(--section-eyebrow-spacing, 24px);
 }
-.title {
-  font-stretch: 82%;
-  word-spacing: 0.08em;
-}
-.title:where(h2) {
-  font-size: clamp(30px, 3.4vw, 42px);
-  letter-spacing: -0.035em;
-  line-height: 1.15;
-}
 .text-link {
-  color: var(--site-accent);
+  color: var(--architect-accent);
   font-size: 12px;
   font-weight: 600;
   text-decoration: underline;
@@ -28,8 +19,5 @@
 @media print {
   .eyebrow {
     margin-bottom: var(--section-eyebrow-spacing, 12px);
-  }
-  .title:where(h2) {
-    font-size: 26px;
   }
 }

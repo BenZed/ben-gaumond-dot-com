@@ -1,6 +1,7 @@
 import '@fontsource-variable/archivo/wdth.css'
 import '@fontsource-variable/instrument-sans'
 import '@mantine/core/styles.layer.css'
+import '@architect/ui/theme/styles.css'
 import './client/styles.css'
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'

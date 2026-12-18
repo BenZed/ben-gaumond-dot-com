@@ -11,7 +11,7 @@
 .about-copy {
   font-size: 15px;
   line-height: 1.85;
-  color: var(--site-secondary);
+  color: var(--architect-secondary);
 }
 .about-copy p {
   margin: 1em 0;
@@ -49,6 +49,6 @@
 }
 
 .about-header {
-  --section-eyebrow-color: var(--site-muted);
+  --section-eyebrow-color: var(--architect-muted);
   --section-eyebrow-spacing: 16px;
 }

@@ -1,7 +1,7 @@
+import { cssVariablesResolver, theme } from '@architect/ui/theme'
 import { Anchor, Box, Container, MantineProvider } from '@mantine/core'
 import type { ReactNode } from 'react'
 
-import { cssVariablesResolver, theme } from '../util/theme'
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader, type SiteHeaderProps } from './SiteHeader'
 

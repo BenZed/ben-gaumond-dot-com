@@ -31,11 +31,7 @@ export function Experience({ position }: ExperienceProps) {
           {formatMonth(dates.start)} —{' '}
           {dates.end === undefined ? 'Present' : formatMonth(dates.end)}
         </Box>
-        {dates.end === undefined && (
-          <Badge variant="light" color="ember.9" size="sm">
-            Current
-          </Badge>
-        )}
+        {dates.end === undefined && <Badge size="sm">Current</Badge>}
       </Stack>
       <Box>
         <Title order={3} className={styles['company']}>
@@ -75,7 +71,7 @@ export function Experience({ position }: ExperienceProps) {
               {skills.length > 0 && (
                 <Group gap="xs" component="ul" aria-label="Skills" className={styles['skills']}>
                   {skills.map((skill) => (
-                    <Badge key={skill} component="li" variant="light" color="ember.9">
+                    <Badge key={skill} component="li">
                       {skill}
                     </Badge>
                   ))}

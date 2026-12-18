@@ -17,7 +17,7 @@
   text-decoration: underline;
 }
 .section-nav [aria-current='location'] {
-  color: var(--site-accent);
+  color: var(--architect-accent);
 }
 .compact-nav {
   display: none;
@@ -35,9 +35,9 @@
 }
 .section-menu {
   min-width: 10rem;
-  color: var(--site-text);
-  background: var(--site-background);
-  border-color: var(--site-border);
+  color: var(--architect-text);
+  background: var(--architect-background);
+  border-color: var(--architect-border);
 }
 @media screen and (max-width: 880px) {
   .section-nav {

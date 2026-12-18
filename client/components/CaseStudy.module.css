@@ -1,5 +1,5 @@
 .study {
-  border-top: 1px solid var(--site-border);
+  border-top: 1px solid var(--architect-border);
   padding-block: 1.5rem;
 }
 
@@ -27,10 +27,10 @@
 .body :is(h4, h5, h6):not(.preview *) {
   font: inherit;
   font-weight: 600;
-  color: var(--site-text);
+  color: var(--architect-text);
 }
 .body :is(h4, h5, h6):not(.preview *) + p {
-  color: var(--site-secondary);
+  color: var(--architect-secondary);
 }
 .body > :is(h4, h5, h6) + p {
   margin-top: -1rem;
@@ -43,14 +43,14 @@
 }
 .body :is(pre, blockquote) {
   padding: 1rem;
-  background: var(--site-panel);
+  background: var(--architect-panel);
   overflow: auto;
 }
 .body img {
   max-width: 100%;
 }
 .body :is(a):not(.preview *) {
-  color: var(--site-accent);
+  color: var(--architect-accent);
 }
 @media screen and (max-width: 600px) {
   .body {

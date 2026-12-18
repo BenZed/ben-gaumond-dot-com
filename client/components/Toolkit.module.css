@@ -3,11 +3,11 @@
   align-items: center;
   gap: 50px;
   padding: 24px 0;
-  border-block: 1px solid var(--site-border);
+  border-block: 1px solid var(--architect-border);
 }
 .technology-strip .toolkit-eyebrow {
   margin: 0;
-  color: var(--site-muted);
+  color: var(--architect-muted);
 }
 .technology-strip .tools {
   font-size: 15px;
@@ -16,14 +16,14 @@
 .strip-note {
   margin-left: auto;
   font-size: 11px;
-  color: var(--site-muted);
+  color: var(--architect-muted);
 }
 .areas {
   padding-block: 1.5rem;
-  border-bottom: 1px solid var(--site-border);
+  border-bottom: 1px solid var(--architect-border);
 }
 .area-tools {
-  color: var(--site-muted);
+  color: var(--architect-muted);
 }
 @media (max-width: 800px) {
   .strip-note {

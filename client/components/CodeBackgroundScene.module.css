@@ -7,7 +7,7 @@
   overflow: hidden;
   pointer-events: none;
   user-select: none;
-  opacity: var(--site-code-opacity, 0.13);
+  opacity: var(--architect-code-opacity, 0.13);
   /* Keep the side gutters legible and dim the code across the résumé column. */
   mask-image: linear-gradient(
     to right,
@@ -30,7 +30,7 @@
   font: 0.75rem / var(--code-line-height) var(--mantine-font-family-monospace);
   font-variant-ligatures: none;
   tab-size: 2;
-  color: var(--site-code-foreground);
+  color: var(--architect-code-foreground);
 }
 
 .column {

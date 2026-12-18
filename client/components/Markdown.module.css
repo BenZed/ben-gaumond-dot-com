@@ -1,7 +1,7 @@
 .prose {
   font-size: 1.095rem;
   line-height: 1.7;
-  color: var(--site-secondary);
+  color: var(--architect-secondary);
   overflow-wrap: anywhere;
 }
 .prose :is(h3, h4, h5, h6) {
@@ -12,18 +12,18 @@
   font-size: 1.65rem;
   line-height: 1.2;
   letter-spacing: -0.025em;
-  color: var(--site-heading);
+  color: var(--architect-heading);
 }
 .prose :is(h4, h5, h6) {
   font-size: 1.3rem;
-  color: var(--site-text);
+  color: var(--architect-text);
 }
 .prose a {
-  color: var(--site-accent);
+  color: var(--architect-accent);
   text-underline-offset: 0.18em;
 }
 .prose strong {
-  color: var(--site-text);
+  color: var(--architect-text);
 }
 .prose li {
   margin-bottom: 0.55rem;
@@ -32,7 +32,7 @@
   padding-left: 1.35em;
 }
 .prose li::marker {
-  color: var(--site-accent);
+  color: var(--architect-accent);
   font-weight: 700;
 }
 .prose code {
@@ -41,15 +41,15 @@
     monospace;
 }
 .prose :not(pre) > code {
-  background: var(--site-panel);
+  background: var(--architect-panel);
   padding: 0.1em 0.24em;
   border-radius: 0.25rem;
 }
 .prose pre {
-  --site-code-background: var(--site-panel);
+  --architect-code-background: var(--architect-panel);
   position: relative;
   max-width: 100%;
-  background: var(--site-panel);
+  background: var(--architect-panel);
   padding: 1.1rem 3rem 1.1rem 1.2rem;
   border-radius: 0.55rem;
   line-height: 1.4;
@@ -66,14 +66,14 @@
 }
 .prose button {
   vertical-align: middle;
-  color: var(--site-muted);
+  color: var(--architect-muted);
   margin-left: 0.35rem;
 }
 .prose pre button {
   position: absolute;
   right: 0.4rem;
   top: 0.4rem;
-  background: var(--site-panel);
+  background: var(--architect-panel);
 }
 .prose table {
   border-collapse: collapse;
@@ -85,10 +85,10 @@
   padding: 0.8rem 0.6rem 0.8rem 0;
   text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid var(--site-border);
+  border-bottom: 1px solid var(--architect-border);
 }
 .prose :is(th, td:first-child) {
-  color: var(--site-text);
+  color: var(--architect-text);
   font-weight: 600;
 }
 @media (max-width: 600px) {

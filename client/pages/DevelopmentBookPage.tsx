@@ -145,7 +145,6 @@ function AgentSetup() {
       </Button>
       {mounted && (
         <Button
-          variant="light"
           size="xs"
           px="xs"
           aria-live="polite"

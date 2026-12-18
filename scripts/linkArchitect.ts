@@ -5,12 +5,17 @@ import { architectDirectory } from './architect.ts'
 
 const root = architectDirectory()
 const scope = resolve('node_modules/@architect')
-const packages = ['is', 'callable', 'types']
+const packages = ['is', 'callable', 'metadata', 'types', 'ui']
 for (const name of packages) {
   const source = join(root, 'packages', name)
-  if (!existsSync(join(source, 'index.ts')) || !existsSync(join(source, 'package.json')))
+  const entry = name === 'ui' ? 'theme/index.ts' : 'index.ts'
+  if (!existsSync(join(source, entry)) || !existsSync(join(source, 'package.json')))
     throw new Error('Missing @architect/' + name + '. Check ARCHITECT_PATH.')
-  if (name !== 'is' && !existsSync(join(root, 'node_modules/@architect', name, 'index.ts')))
+  if (
+    name !== 'is' &&
+    name !== 'ui' &&
+    !existsSync(join(root, 'node_modules/@architect', name, 'index.ts'))
+  )
     throw new Error(
       'Install workspace dependencies in the Architect checkout to resolve @architect/' +
         name +

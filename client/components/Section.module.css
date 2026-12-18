@@ -17,7 +17,7 @@
   white-space: pre-line;
   font-size: 11px;
   line-height: 1.8;
-  color: var(--site-muted);
+  color: var(--architect-muted);
   text-align: right;
   flex-shrink: 0;
 }
@@ -67,6 +67,6 @@
 }
 
 .section-heading {
-  --section-eyebrow-color: var(--site-muted);
+  --section-eyebrow-color: var(--architect-muted);
   --section-eyebrow-spacing: 16px;
 }

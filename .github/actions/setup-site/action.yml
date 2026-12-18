@@ -1,12 +1,12 @@
 name: Prepare website
-description: Install the pinned validation workspace, public book sources and website dependencies
+description: Install the pinned validator and theme, public book sources and website dependencies
 inputs:
   architect-token:
     description: Read-only access to the private source repository
     required: true
   architect-ref:
-    description: Pinned revision providing the validator and its dependencies
-    default: 3c9acc657a656bc53320985174430f7a4acf0416
+    description: Pinned revision providing the validator, theme and their dependencies
+    default: e8a11bd0fa89692de8d5b85b62c5e3e51304261f
 outputs:
   publication-sha:
     description: Exact revision containing the book and templates
@@ -29,7 +29,7 @@ runs:
           echo "::error::Check ARCHITECT_TOKEN, its Contents read access and the pinned revision."
           exit 1
         fi
-    - name: Check out pinned validation packages
+    - name: Check out pinned validator and theme sources
       uses: actions/checkout@v6
       with:
         repository: ${{ github.repository_owner }}/architect
@@ -43,7 +43,11 @@ runs:
           /package-lock.json
           /packages/is/
           /packages/callable/
+          /packages/metadata/
           /packages/types/
+          /packages/ui/package.json
+          /packages/ui/mantine.ts
+          /packages/ui/theme/
     - name: Check out publication sources from main
       id: publication
       uses: actions/checkout@v6

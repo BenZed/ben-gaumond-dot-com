@@ -12,6 +12,8 @@ import { publicationDirectory } from './scripts/architect.ts'
 export default defineConfig(() => {
   const book = developmentBookPlugin(publicationDirectory())
   return {
+    // Resolve the linked theme against the same provider as the site.
+    resolve: { dedupe: ['react', 'react-dom', '@mantine/core', '@mantine/hooks'] },
     appType: 'mpa',
     base: './',
     cacheDir: 'build/cache',

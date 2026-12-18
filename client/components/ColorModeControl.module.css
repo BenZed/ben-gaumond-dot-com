@@ -1,5 +1,5 @@
 .color-mode-menu {
-  color: var(--site-text);
-  background: var(--site-background);
-  border-color: var(--site-border);
+  color: var(--architect-text);
+  background: var(--architect-background);
+  border-color: var(--architect-border);
 }

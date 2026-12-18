@@ -13,7 +13,7 @@
 }
 .rail nav {
   padding-bottom: 1rem;
-  border-bottom: 1px solid var(--site-border);
+  border-bottom: 1px solid var(--architect-border);
   margin-bottom: 1rem;
 }
 .rail nav a {
@@ -21,25 +21,25 @@
   gap: 1rem;
   align-items: center;
   text-decoration: none;
-  color: var(--site-secondary);
+  color: var(--architect-secondary);
   font-size: 0.95rem;
   font-weight: 550;
   padding: 0.4rem 0;
 }
 .rail nav a:hover,
 .paging a:hover {
-  color: var(--site-accent);
+  color: var(--architect-accent);
   text-decoration: underline;
 }
 .rail nav span {
   font:
     0.72rem ui-monospace,
     monospace;
-  color: var(--site-muted);
+  color: var(--architect-muted);
 }
 .eyebrow {
   composes: eyebrow from '../Typography.module.css';
-  color: var(--site-accent);
+  color: var(--architect-accent);
   margin: 0;
   letter-spacing: 0.17em;
 }
@@ -70,20 +70,20 @@
 .chapters article:first-child p:first-child {
   font-size: 1.25em;
   line-height: 1.5;
-  color: var(--site-text);
+  color: var(--architect-text);
 }
 .actions :is(a, button) {
-  color: var(--site-muted);
+  color: var(--architect-muted);
 }
 .actions :is(a, button):hover {
-  color: var(--site-accent);
-  background: var(--site-panel);
+  color: var(--architect-accent);
+  background: var(--architect-panel);
 }
 .paging {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  border-top: 1px solid var(--site-border);
+  border-top: 1px solid var(--architect-border);
   margin-top: 2.5rem;
   padding-top: 1rem;
 }
@@ -91,7 +91,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--site-accent);
+  color: var(--architect-accent);
   font-weight: 600;
   font-size: 0.9rem;
   text-decoration: none;
@@ -100,7 +100,7 @@
   margin-left: auto;
 }
 .setup {
-  color: var(--site-secondary);
+  color: var(--architect-secondary);
 }
 .setup > * {
   max-width: 100%;

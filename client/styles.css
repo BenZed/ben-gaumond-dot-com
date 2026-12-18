@@ -1,23 +1,8 @@
-:root {
-  /* Allow the browser to use the system scheme before Mantine sets its theme. */
-  color-scheme: light dark;
-  color: var(--site-text);
-  background: var(--site-background);
-
-  /* Use the font's own weights and styles, with kerning and antialiasing hints. */
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Keep native controls and light-dark() tokens in sync with the theme picker. */
-:root[data-mantine-color-scheme='light'] {
-  color-scheme: light;
-}
-:root[data-mantine-color-scheme='dark'] {
-  color-scheme: dark;
-}
 html {
+  --site-page-width: calc(70rem * var(--mantine-scale));
+  --site-art-warm: light-dark(#f2b47e, #643114);
+  --site-art-cool: light-dark(#e9d8c3, #382b20);
+  --site-art-ink: light-dark(#472a18, #ffe4c6);
   scroll-behavior: smooth;
   /* Leave room for the sticky header and a gap above hash-link targets. */
   scroll-padding-top: calc(var(--site-header-height) + 24px);
@@ -25,8 +10,8 @@ html {
 }
 body {
   margin: 0;
-  background: var(--site-background);
-  color: var(--site-text);
+  background: var(--architect-background);
+  color: var(--architect-text);
 }
 /* Suppress WebKit's default tap flash over interactive elements. */
 a,
@@ -34,9 +19,10 @@ button,
 summary {
   -webkit-tap-highlight-color: transparent;
 }
-:focus-visible {
-  outline: 3px solid var(--site-focus);
-  outline-offset: 5px;
+.architect-title:where(h2) {
+  font-size: clamp(30px, 3.4vw, 42px);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
 }
 
 /* Hash links should jump immediately when the visitor requests reduced motion. */
@@ -46,6 +32,9 @@ summary {
   }
 }
 @media print {
+  .architect-title:where(h2) {
+    font-size: 26px;
+  }
   /* Override the screen theme so printed résumés and PDFs use the light palette. */
   :root[data-mantine-color-scheme],
   :root {

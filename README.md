@@ -9,7 +9,7 @@ in an ignored `.env.local` before installing. See [.env.example](.env.example)
 for the sibling checkout layout. Absolute paths also work.
 
 Install the Architect workspace dependencies in that checkout first. The site links
-`@architect/is`, `@architect/callable` and `@architect/types` under its own
+`@architect/ui/theme`, `@architect/is` and the validator dependencies under its own
 `node_modules` during npm setup. Restart Vite after changing the path.
 Run `npm run prepare` to refresh links for an editor.
 
@@ -82,7 +82,7 @@ Set **Settings → Pages** to **GitHub Actions**. Configure the repository secre
 `ARCHITECT_TOKEN` with read-only Contents access to Architect.
 
 The [setup action](.github/actions/setup-site/action.yml) keeps two separate checkouts.
-`ARCHITECT_PATH` supplies pinned validator packages. When updating the pin, review
+`ARCHITECT_PATH` supplies the pinned validator and Mantine theme. When updating the pin, review
 the workspace dependencies and sparse checkout paths. `ARCHITECT_CONTENT_PATH`
 supplies only `dev/docs` and `dev/agents` from Architect's `main`. Locally both
 use `ARCHITECT_PATH` by default. Fork pull requests and Dependabot check formatting only.

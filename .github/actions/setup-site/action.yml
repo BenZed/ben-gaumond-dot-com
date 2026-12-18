@@ -6,7 +6,7 @@ inputs:
     required: true
   architect-ref:
     description: Pinned revision providing the validator, theme and their dependencies
-    default: 3129ede34ec6748964cc2a92700fa7d4423b3e65
+    default: e8a11bd0fa89692de8d5b85b62c5e3e51304261f
 outputs:
   publication-sha:
     description: Exact revision containing the book and templates

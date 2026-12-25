@@ -8,9 +8,13 @@ Use Node.js 22.12 or newer and npm. Set `ARCHITECT_PATH` in the environment or
 in an ignored `.env.local` before installing. See [.env.example](.env.example)
 for the sibling checkout layout. Absolute paths also work.
 
-Install the Architect workspace dependencies in that checkout first. The site links
+Use `ARCHITECT_CONTENT_PATH` to preview the book from a different checkout.
+Set it to the checkout root containing `dev/docs` and `dev/agents`. It defaults
+to `ARCHITECT_PATH`. Shell values take precedence over `.env.local`.
+
+Install the Architect workspace dependencies in the `ARCHITECT_PATH` checkout first. The site links
 `@architect/is`, `@architect/callable` and `@architect/types` under its own
-`node_modules` during npm setup. Restart Vite after changing the path.
+`node_modules` during npm setup. Restart Vite after changing either path.
 Run `npm run prepare` to refresh links for an editor.
 
 ```sh

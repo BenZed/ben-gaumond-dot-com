@@ -21,24 +21,21 @@ beforeEach(async () => {
   for (const name of ['AGENTS.md', 'ETHOS.md', 'README.md', 'private.md'])
     await writeFile(join(root, 'agents', name), 'Template ' + name)
   for (const name of BOOK_FILES) await writeFile(join(directory, name), '# ' + name)
-  await writeFile(
-    join(directory, 'README.md'),
-    '# Intro\n\n[Start](01-readability.md#first)\n\n## Working in ExampleRepo\nPrivate notes',
-  )
+  await writeFile(join(directory, 'README.md'), '# Intro\n\n[Start](01-readability.md#first)\n')
   await writeFile(
     join(directory, '00-table-of-contents.md'),
-    '# Contents\n\n## ExampleRepo packages\nPrivate chapters',
+    '# Contents\n\n## Foundations\n\n1. [Readability](01-readability.md)\n',
   )
   await writeFile(
     join(directory, '01-readability.md'),
-    '# Readability\n\n## First\n\nSee [source](../../private.ts).',
+    '# Readability\n\n## First\n\nRead aloud.\n',
   )
 })
 afterEach(async () => {
   await rm(root, { recursive: true, force: true })
 })
 
-test('publishes only public chapters and resolves links within the HTML book', async () => {
+test('archives the selected Markdown unchanged and resolves its links in HTML', async () => {
   await writeFile(join(directory, 'notes.md'), 'Private notes')
   const { chapters, archive } = await buildDevelopmentBook(root)
   const extracted = unzipSync(archive)
@@ -58,48 +55,81 @@ test('publishes only public chapters and resolves links within the HTML book', a
   expect(files.get('workbench/README.md')).toBe('Template README.md')
   expect(files.get('workbench/dev/ETHOS.md')).toBe('Template ETHOS.md')
   expect(files.get('workbench/.gitignore')).toBe('*\n')
-  expect(files.get('workbench/dev/README.md')).toContain('[Start](01-readability.md#first)')
-  expect(files.get('workbench/dev/01-readability.md')).toContain('See source.')
+  for (const name of BOOK_FILES) {
+    expect(files.get('workbench/dev/' + name)).toBe(await readFile(join(directory, name), 'utf8'))
+  }
   expect(chapters[0]?.html).toContain('href="#readability-first"')
+  expect(chapters[1]?.html).toContain('id="contents-foundations"')
   expect(chapters[2]?.html).toContain('id="readability-first"')
-  for (const content of files.values()) expect(content).not.toMatch(/private|examplerepo/i)
+  for (const chapter of chapters) expect(chapter.html).not.toContain('Private notes')
+})
+
+test('keeps code samples, prose and whitespace as written', async () => {
+  const source = [
+    '# Modules',
+    '',
+    'In Acme, the test configuration selects a browser.  ',
+    'The next line begins here.',
+    '',
+    '```ts',
+    "import { Price } from '@shop/types'",
+    '```',
+    '',
+  ].join('\r\n')
+  await writeFile(join(directory, '05-modules.md'), source)
+  const { archive, chapters } = await buildDevelopmentBook(root)
+  const file = unzipSync(archive)['workbench/dev/05-modules.md']
+  expect(file && strFromU8(file)).toBe(source)
+  const html = chapters.find(({ id }) => id === 'modules')?.html
+  expect(html).toContain('In Acme, the test configuration selects a browser.')
+  expect(html).toContain('@shop/types')
 })
 
 test.each([
   '[missing](02-design.md#missing)',
   '[escape](/outside)',
-  'ExampleRepo',
+  '[source](../../packages/example.ts)',
   'https://example.org',
+  '/Users/example/checkout',
+  '/home/example/checkout',
+  "```ts\nimport { is } from '@architect/is'\n```",
+  "```ts\nimport { is } from '@benzed/architect/is'\n```",
 ])('rejects unpublished references in %s', async (value) => {
   await writeFile(join(directory, '02-design.md'), '# Design\n\n' + value)
   await expect(buildDevelopmentBook(root)).rejects.toThrow('02-design.md')
 })
 
-test('ignores private notes but includes template changes in the archive fingerprint', async () => {
-  const first = await buildDevelopmentBook(root)
-  await writeFile(
-    join(directory, 'README.md'),
-    (await readFile(join(directory, 'README.md'), 'utf8')).replace(
-      'Private notes',
-      'Changed notes',
-    ),
+test('fails on a mixed workspace guide instead of publishing a partial book', async () => {
+  await writeFile(join(directory, 'README.md'), '# Intro\n\n## Working in Architect\n\nLocal notes')
+  await expect(buildDevelopmentBook(root)).rejects.toThrow(
+    'Private workspace reference in docs/README.md',
   )
+})
+
+test('ignores unlisted files and fingerprints both chapters and templates', async () => {
+  const first = await buildDevelopmentBook(root)
+  await writeFile(join(directory, 'notes.md'), 'Local notes')
   const second = await buildDevelopmentBook(root)
   expect(second.archive).toEqual(first.archive)
+
+  await writeFile(join(directory, '02-design.md'), '# Design\n\nAdded a new example.')
+  const third = await buildDevelopmentBook(root)
+  expect(third.archive).not.toEqual(second.archive)
+
   await writeFile(join(root, 'agents', 'ETHOS.md'), 'Updated template')
-  expect((await buildDevelopmentBook(root)).archive).not.toEqual(first.archive)
+  expect((await buildDevelopmentBook(root)).archive).not.toEqual(third.archive)
 })
 
 test('rejects a workspace reference in a public template', async () => {
-  await writeFile(join(root, 'agents', 'README.md'), 'Link to ExampleRepo')
+  await writeFile(join(root, 'agents', 'README.md'), 'Link to Architect')
   await expect(buildDevelopmentBook(root)).rejects.toThrow(
     'Private workspace reference in agents/README.md',
   )
 })
 
-test('requires the publication boundary', async () => {
-  await writeFile(join(directory, 'README.md'), '# Intro\nPrivate notes')
-  await expect(buildDevelopmentBook(root)).rejects.toThrow('publication boundary')
+test('requires a chapter title', async () => {
+  await writeFile(join(directory, 'README.md'), 'Text without a heading')
+  await expect(buildDevelopmentBook(root)).rejects.toThrow('README.md')
 })
 
 test.each(['missing', 'symlink'])(

@@ -132,6 +132,12 @@ test('requires a chapter title', async () => {
   await expect(buildDevelopmentBook(root)).rejects.toThrow('README.md')
 })
 
+test('reports a missing book checkout without revealing the local path', async () => {
+  await expect(buildDevelopmentBook(join(root, 'missing'))).rejects.toThrow(
+    /^Expected a publication directory\. Check the configured book checkout\.$/,
+  )
+})
+
 test.each(['missing', 'symlink'])(
   'rejects a %s chapter without reporting the local path',
   async (kind) => {

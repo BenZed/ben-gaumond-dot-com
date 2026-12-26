@@ -35,7 +35,10 @@ export const PUBLICATION_FILES = [
 ] as const
 
 export async function buildDevelopmentBook(directory: string) {
-  if (!(await lstat(directory)).isDirectory()) throw new Error('Expected a publication directory')
+  const publication = await lstat(directory).catch(() => undefined)
+  if (!publication?.isDirectory())
+    throw new Error('Expected a publication directory. Check the configured book checkout.')
+
   const files = new Map<string, string>()
   for (const name of BOOK_FILES) {
     const markdown = await readSource(directory, 'docs', name)

@@ -21,6 +21,8 @@ export const BOOK_FILES = [
   '08-testing.md',
 ] as const
 
+const WORKSPACE_REFERENCE = /\b(?:architect|vite-plus)\b|\.\.\/|\/(?:Users|home)\//i
+
 const TEMPLATES = {
   'AGENTS.md': 'AGENTS.md',
   'README.md': 'workbench/README.md',
@@ -33,18 +35,15 @@ export const PUBLICATION_FILES = [
 ] as const
 
 export async function buildDevelopmentBook(directory: string) {
-  if (!(await lstat(directory)).isDirectory()) throw new Error('Expected a publication directory')
+  const publication = await lstat(directory).catch(() => undefined)
+  if (!publication?.isDirectory())
+    throw new Error('Expected a publication directory. Check the configured book checkout.')
+
   const files = new Map<string, string>()
-  let workspace = ''
   for (const name of BOOK_FILES) {
-    const source = await readSource(directory, 'docs', name)
-    if (name === 'README.md') {
-      workspace = /^## Working in (.+)$/m.exec(source)?.[1]?.trim().toLowerCase() ?? ''
-      if (!workspace) throw new Error('Missing publication boundary in README.md')
-    }
-    const markdown = publicMarkdown(name, source)
-    if (markdown.toLowerCase().includes(workspace))
-      throw new Error(`Private workspace reference in ${name}`)
+    const markdown = await readSource(directory, 'docs', name)
+    if (!/^# \S/.test(markdown)) throw new Error(`Missing chapter title in docs/${name}`)
+    if (/https?:\/\//i.test(markdown)) throw new Error(`External URL in docs/${name}`)
     files.set(name, markdown)
   }
 
@@ -57,8 +56,6 @@ export async function buildDevelopmentBook(directory: string) {
   for (const [name, path] of Object.entries(TEMPLATES)) {
     const template = await readSource(directory, 'agents', name)
     if (!template.trim()) throw new Error('Empty agent template ' + name)
-    if (template.toLowerCase().includes(workspace) || /\.\.\/|\/Users\/|\/home\//i.test(template))
-      throw new Error(`Private workspace reference in agents/${name}`)
     entries[path] = strToU8(template)
   }
   for (const [name, source] of files) entries['workbench/dev/' + name] = strToU8(source)
@@ -71,53 +68,18 @@ export async function buildDevelopmentBook(directory: string) {
 async function readSource(directory: string, folder: 'docs' | 'agents', name: string) {
   const parent = join(directory, folder)
   const path = join(parent, name)
+  let source: string
   try {
     if (!(await lstat(parent)).isDirectory() || !(await lstat(path)).isFile())
       throw new Error('Expected a regular file')
-    return (await readFile(path, 'utf8')).replaceAll('\r\n', '\n')
+    source = await readFile(path, 'utf8')
   } catch {
     throw new Error(`Cannot read ${folder}/${name}. Check the publication source.`)
   }
-}
 
-function publicMarkdown(name: string, source: string) {
-  // The introduction and contents continue into the private workspace guide.
-  if (name === 'README.md') {
-    source = beforeSection(source, '## Working in ', name)
-      .replace(/ · \[Working in .*?\]\(#working-in-.*?\)/, '')
-      .replace(/The \[package chapters\].*\n.*\n/, '')
-  }
-  if (name === '00-table-of-contents.md') {
-    source = beforeSection(source, '## ', name).replace(
-      / · \[Working in .*?\]\(README.md#working-in-.*?\)/,
-      '',
-    )
-  }
-
-  const markdown = source
-    .replace(/(?: · )?\[Next — [^\]]+\]\(\.\.\/[^)]+\)/g, '')
-    .replace(/\[([^\]]+)\]\(\.\.\/[^)]+\)/g, '$1')
-    .replace(/from '@[\w-]+\/(types|json)'/g, "from './$1'")
-    .replace(
-      /^\w+ preserves this distinction when saving an edit\./m,
-      'Preserve this distinction when saving an edit.',
-    )
-    .replace(
-      /^In \w+, the test configuration selects/m,
-      'For example, a test configuration can select',
-    )
-    .trim()
-
-  if (!markdown.startsWith('# ') || /\.\.\/|https?:\/\/|\/Users\/|#working-in-/i.test(markdown)) {
-    throw new Error(`Invalid heading or private reference in ${name}`)
-  }
-  return markdown + '\n'
-}
-
-function beforeSection(source: string, marker: string, name: string) {
-  const end = source.indexOf('\n' + marker)
-  if (end === -1) throw new Error(`Missing publication boundary in ${name}`)
-  return source.slice(0, end)
+  if (WORKSPACE_REFERENCE.test(source))
+    throw new Error(`Private workspace reference in ${folder}/${name}`)
+  return source
 }
 
 let highlighter: ReturnType<typeof createHighlighter> | undefined

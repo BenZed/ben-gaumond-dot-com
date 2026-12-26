@@ -8,9 +8,15 @@ Use Node.js 22.12 or newer and npm. Set `ARCHITECT_PATH` in the environment or
 in an ignored `.env.local` before installing. See [.env.example](.env.example)
 for the sibling checkout layout. Absolute paths also work.
 
-Install the Architect workspace dependencies in that checkout first. The site links
+To match CI, use the revision pinned in the [setup action](.github/actions/setup-site/action.yml)
+for `ARCHITECT_PATH`. Set `ARCHITECT_CONTENT_PATH` to the root of a separate
+checkout containing the portable `dev/docs` and `dev/agents`. If one checkout
+provides both, omit `ARCHITECT_CONTENT_PATH`. Shell values take precedence
+over `.env.local`.
+
+Install the workspace dependencies in the `ARCHITECT_PATH` checkout first. The site links
 `@architect/is`, `@architect/callable` and `@architect/types` under its own
-`node_modules` during npm setup. Restart Vite after changing the path.
+`node_modules` during npm setup. Restart Vite after changing either path.
 Run `npm run prepare` to refresh links for an editor.
 
 ```sh
@@ -33,16 +39,20 @@ instructions before merging. Preserve local workbench files and resolve conflict
 
 The site generates the archive in memory and writes it only to the build output.
 The three templates supply `AGENTS.md`, `workbench/README.md` and `workbench/dev/ETHOS.md`.
-The archive also includes the filtered book in `workbench/dev/`, an ignore file
+The archive also includes the original Markdown in `workbench/dev/`, an ignore file
 and empty `workbench/branches/` and `workbench/scripts/` directories.
 The reader serves HTML and the archive. Markdown stays inside the ZIP.
 
 Both preview and build use [the same publication rules](build/buildDevelopmentBook.ts).
-Only the introduction, contents and chapters 1–8 are selected. The generator
-trims workspace sections, removes source links, adapts example imports and
-checks internal links. Review the generated text before publishing.
+The reader takes the introduction, table of contents and chapters 1–8 directly
+from `dev/docs`. It resolves Markdown links to anchors in the HTML page.
+The ZIP keeps the original links, code samples and formatting.
+
+When adding a chapter, update `BOOK_FILES` to include it in the reader, the
+archive and the development watcher. Unlisted files stay out of the site.
+Missing files, symlinks, workspace references and unresolved book links fail
+the build. Fix the source in the book checkout before publishing.
 `npm run build` writes the static files to `build/output/dev/`.
-An unreadable book or missing template fails the build.
 
 ## Checks and production
 
@@ -87,7 +97,7 @@ the workspace dependencies and sparse checkout paths. `ARCHITECT_CONTENT_PATH`
 supplies only `dev/docs` and `dev/agents` from Architect's `main`. Locally both
 use `ARCHITECT_PATH` by default. Fork pull requests and Dependabot check formatting only.
 
-At 12:00 UTC daily, the Pages workflow generates the filtered, deterministic archive
+At 12:00 UTC daily, the Pages workflow generates the deterministic archive
 and compares its SHA-256 with the live `dev/agents.zip`. Matching content skips the
 site build and deployment. A missing archive triggers a build. Other download errors
 fail the check. To force a rebuild, run **Deploy to GitHub Pages** on `main` from
